@@ -1,0 +1,2 @@
+bun install --frozen-lockfile --ignore-scripts
+bunx lint-staged

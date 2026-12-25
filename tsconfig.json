@@ -1,0 +1,17 @@
+{
+  // Type-checks the hooks and the skills' scripts. Bun runs the TypeScript as
+  // it is, so nothing is emitted.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["bun"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true
+  },
+  "include": ["hooks/**/*.ts", "skills/**/*.ts", "scripts/**/*.ts"]
+}

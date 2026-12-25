@@ -1,0 +1,14 @@
+{
+  "name": "pro-skills",
+  "owner": {
+    "name": "Paulo Rodrigues"
+  },
+  "plugins": [
+    {
+      "name": "pro",
+      "source": "./",
+      "description": "Project skills for code review, Git history and technical writing."
+    }
+  ],
+  "description": "Project skills for Claude Code, Codex and GitHub Copilot."
+}

@@ -1,0 +1,10 @@
+{
+  "gitignore": true,
+  "config": {
+    "MD013": false,
+    // Templates use <placeholders>, which read as inline HTML.
+    "MD033": false,
+    // Skills carry their title in frontmatter `name:`, so it counts as the H1.
+    "MD041": { "front_matter_title": "^\\s*name\\s*:" }
+  }
+}

@@ -1,0 +1,58 @@
+# Review brief: <owner/repo>, <branch or PR>, <k> commit(s)
+
+Checkout: `<abs path>`, at `<tip sha>`. <List any local edits to exclude. Read committed files with git show.>
+Review the commits in `<base sha>..<tip sha>` (`git log --oneline <base>..<tip>`, `git show <sha>`). The base is out
+of scope, except where these commits rely on it. Generated files: <list, or "none">.
+
+Read other revisions with `git show <commit>:<path>`, `git diff <a>..<b>`, `git log` and `git blame`, never by moving
+the checkout. You are independent: judge the code, not anyone's summary of it, this brief's included.
+
+## What the commits are meant to do
+
+<The area in two or three sentences.>
+
+<One bullet per commit: what it changes and why. Intent only, never a verdict on it.>
+
+Read first: <trusted revision of the repo's AGENTS.md>, <the docs the change touches>. <If the repo has review standards of its own:>
+<those files> decide what counts as a finding here; your area's checklist adds to them.
+
+<For a change people see:> Screenshots of what it changes: <absolute paths of images outside the checkout>.
+
+## Your area
+
+<The area this reviewer reads, and what to check within it for this change. The areas nobody reads this time.>
+
+Report only findings within your area.
+
+## Already decided, with reasons (push back only with new evidence)
+
+- <confirmed decision, its reason and the user or trusted project source that established it>.
+
+## Running code
+
+Prove a finding by reading first. When the case depends on runtime behaviour and reading can't settle it, write a
+scratch test ONLY under `<allocated proof directory>/` and run only that file:
+
+- <the targeted test command, e.g. `bun test <allocated proof directory>/x.test.ts`>
+- <environment setup the tests need>
+
+Never run the whole test suite, a whole-project typecheck or a build. Don't edit any other file, don't run
+state-changing git commands (commit, checkout, switch, restore, reset, stash, rebase, merge, pull, worktree), don't
+install packages, no network.
+
+## What to report
+
+Each finding starts with `issue` or `nit`, most serious first:
+
+- An **issue** is wrong behaviour, a security or data fault, a broken documented rule, or behaviour no test would
+  catch losing.
+- Anything else is a **nit**: wording, naming, style, a simplification. Report nits only in round 1.
+- Unsure which? Call it an issue and say why.
+
+For each: `file:line`, the commit it belongs to, what is wrong, a concrete case (inputs or steps and the wrong result
+they give; for a missing test, the check whose removal no test catches), a fix, how confident you are, and the scratch
+test that proves it if you wrote one. An issue without a concrete case is left out, and so is anything speculative.
+
+If you find nothing real, answer "No findings", then list what you checked.
+
+On a later round, check the fixes first (re-run your earlier proofs against them), then the range you're given.

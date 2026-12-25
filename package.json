@@ -1,0 +1,33 @@
+{
+  "name": "@paulrdrs/pro",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "test": "tsc && bun test hooks/ skills/ scripts/",
+    "typecheck": "tsc",
+    "evals": "claude plugin eval . --scaffold --allow-tools Bash Write --ablation none --no-publish",
+    "evals:codex": "bun scripts/codex-evals.ts",
+    "lint": "biome ci . && bun run lint:markdown",
+    "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
+    "format": "biome format --write .",
+    "prepare": "husky",
+    "agents": "bun scripts/agents.ts",
+    "codex:link": "sh scripts/run.sh codex-link"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/types": "21.2.3",
+    "@types/bun": "1.4.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "markdownlint-cli2": "0.24.0",
+    "typescript": "7.0.2"
+  },
+  "lint-staged": {
+    "*.md": "markdownlint-cli2",
+    "*": "biome check --no-errors-on-unmatched --files-ignore-unknown=true"
+  }
+}

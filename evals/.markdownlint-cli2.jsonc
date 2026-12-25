@@ -1,0 +1,4 @@
+{
+  // A prompt or a grader is plain text sent to a model, so it has no title.
+  "config": { "MD041": false }
+}
