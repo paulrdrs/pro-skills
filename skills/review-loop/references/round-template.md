@@ -22,5 +22,7 @@ All other rules from the brief still apply.
 
 <The targeted runs: which test files, lint on which files, and their results.>
 
-Report issues and nits (final reviewer: issues only): `file:line`, concrete case, fix, confidence. "No findings" if clean, with what you
-checked.
+Check the fixes and their effects. Flag any missed issue in your area, even on unchanged lines.
+Round two: report new nits only if round-one fixes introduced them. From round three, report issues only.
+Always flag a previously accepted fix that still fails. The final reviewer reports issues only.
+Give `file:line`, concrete case, fix and confidence, or "No findings" with what you checked.

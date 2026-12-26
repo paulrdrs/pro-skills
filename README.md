@@ -147,9 +147,10 @@ updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/m
 In Copilot, use `/subagents` instead. On Auto, all
 reviewers use the model Copilot picks.
 
-**Fixes.** When preparing or updating your PR, the agent fixes confirmed issues and nits, commits the
-fixes and sends them back for review. It stops after five rounds if anything still needs work. A standalone review
-leaves the branch alone unless you ask for fixes.
+**Fixes.** When preparing or updating your PR, the agent sends each round’s fixes back for review together.
+Round one covers issues and nits. Round two accepts new nits only if the first round’s fixes introduced them.
+After that, reviewers verify earlier fixes and flag issues only. The loop stops after five rounds, including
+any final pass. A standalone review leaves the branch alone unless you ask for fixes.
 
 By default, the review loop folds fixes into earlier commits only on unpublished branches.
 Use `/pro:setup` or `$pro:setup` to keep fixes separate or to allow rewriting your published branch.
