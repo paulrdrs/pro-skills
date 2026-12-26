@@ -19,6 +19,7 @@ import { basename, dirname, isAbsolute, join } from "node:path"
 import { parseArgs } from "node:util"
 import { type Choice, parseAgent, readModels } from "../../scripts/agents.ts"
 import {
+  fusion,
   HARNESSES,
   type Harness,
   merge,
@@ -278,8 +279,9 @@ function copilot(choice: Choice, state: State, dir: string, prompt: string) {
       "rg",
       "--model",
       choice.model,
-      "--reasoning-effort",
-      choice.effort,
+      ...(fusion("copilot", choice.model)
+        ? []
+        : ["--reasoning-effort", choice.effort]),
       "--output-format",
       "json",
       state.session

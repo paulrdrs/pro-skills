@@ -456,3 +456,22 @@ test("Codex cannot return a stale answer on resume", () => {
   writeFileSync(path, readFileSync(path, "utf8").replace('echo ok > "$2"', ":"))
   assert.match(f.run("continue", id).stderr, /Missing answer/)
 })
+
+test("Fusion leaves reasoning effort to Copilot on launch and resume", () => {
+  const f = fixture()
+  for (const model of ["auto", "fusion"]) {
+    writeFileSync(
+      f.config,
+      JSON.stringify({ copilot: { "reviewer-logic": { model } } })
+    )
+    const result = f.run("start", "copilot", "logic")
+    assert.match(result.stdout, /automatic/)
+    assert.equal(f.argv().includes("--reasoning-effort"), false)
+    assert.equal(f.argv()[f.argv().indexOf("--model") + 1], model)
+    const id = result.stdout.split("\n")[0].slice(4)
+    writeFileSync(f.config, "{}")
+    assert.match(f.run("continue", id).stdout, /automatic/)
+    assert.equal(f.argv().includes("--reasoning-effort"), false)
+    assert.equal(f.argv()[f.argv().indexOf("--model") + 1], model)
+  }
+})
