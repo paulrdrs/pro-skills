@@ -101,11 +101,11 @@ to `~/.claude/CLAUDE.md`, for example `@/path/to/pro-skills/rules/git.md`.
 )
 ```
 
-The last command links the reviewers into `~/.codex/agents/pro` (or `$CODEX_HOME/agents/pro`).
+Only native agents need the last command. It links the reviewers into `~/.codex/agents/pro` (or `$CODEX_HOME/agents/pro`).
 Open `/hooks` and review the guard. Codex skips it until you trust it and asks again when it changes.
 Plugin hooks need Codex 0.175 or later.
 
-Start a new session to load the reviewers.
+Start a new session to load the plugin.
 
 ### GitHub Copilot CLI
 
@@ -144,8 +144,8 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 
 **Models.** Run `/pro:setup` or `$pro:setup` to change the [defaults](models.json). Your choices survive
 updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/models.json` if set.
-In Copilot, use `/subagents` instead. On Auto, all
-reviewers use the model Copilot picks.
+Each reviewer starts a separate session in your current client's CLI. You can mix CLIs with `setup`.
+Each one needs its own sign-in and uses that account's allowance. Resumes keep the same CLI, model and effort.
 
 **Fixes.** When preparing or updating your PR, the agent sends each round’s fixes back for review together.
 Round one covers issues and nits. Round two accepts new nits only if the first round’s fixes introduced them.
@@ -160,10 +160,14 @@ All three clients read the global Git setting [`pro.reviewFixups`](skills/setup/
 locally doesn't publish it. Peer review uses your GitHub connection and posts only with your approval.
 Running someone else’s PR code requires isolation or your explicit approval.
 
-Claude Code and Copilot reviewers request only local file and shell tools. Codex reviewers disable
-apps and plugins. They still inherit the parent’s shell sandbox and separately configured MCP servers.
-When active, the [guard](hooks/guard.ts) blocks recognized MCP and delegation calls from identified
-reviewers. Don’t rely on a plugin hook running in a Codex reviewer with plugins disabled.
+The [launcher](skills/review-loop/reviewer.ts) starts outside the checkout and restricts connected tools.
+Claude and Codex can run targeted tests with a fresh proof directory each round. Copilot gets file search
+and reads only. A failed launch stops the review. You can explicitly request native agents, which may
+inherit connected tools. Copilot's `/subagents` and Codex's agent links apply only to native reviews.
+
+We've tested the launcher on macOS. It uses CLI permissions and still allows local reads. Session state
+and logs can contain private code. They stay under `$XDG_CACHE_HOME/pro-skills/reviewers` (default
+`~/.cache/pro-skills/reviewers`) until you remove them. Each CLI may also keep its own history.
 For untrusted code, use a disposable environment without credentials or connected services.
 Even a test can write files or use the network.
 

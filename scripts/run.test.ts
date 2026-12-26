@@ -77,6 +77,9 @@ for (const [name, runtime] of [
         ])
         assert.equal(set.status, 0, set.stderr)
         assert.ok(existsSync(join(cwd, ".config", "pro-skills", "models.json")))
+        const shown = run(["reviewer", "show", "codex"])
+        assert.equal(shown.status, 0, shown.stderr)
+        assert.match(shown.stdout, /logic: codex example .*\(yours\)/)
         const relink = run(["codex-link"])
         assert.equal(relink.status, 0, relink.stderr)
         assert.match(

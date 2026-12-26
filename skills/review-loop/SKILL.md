@@ -28,6 +28,7 @@ Keep these limits if following a repo-specific skill.
 **If the repo has a review-loop skill of its own** (in `.claude/skills/`, `.agents/skills/` or what its `AGENTS.md`
 names), follow that one instead, and stop here.
 
+Use the bundled reviewer launcher by default for every read. Follow my explicit launch preferences.
 The shared review core is in `references/`: `reviewers.md` (picking and running reviewers, targeted runs),
 `brief-template.md`, `round-template.md` and `challenge.md`.
 
