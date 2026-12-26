@@ -41,10 +41,15 @@ The area reviewers are `reviewer-tests`, `reviewer-docs` and `reviewer-ui`. In C
 Each agent's model and effort come from the harness in use: the plugin's `models.json` holds one list per harness,
 written into that harness's agent definitions. I can change them, with the `setup` skill or in Copilot's `/subagents`:
 
-- **Claude Code:** before launching, run `sh <the review skill's folder>/../../scripts/run.sh models show claude`. Pass each value
-  marked `(yours)` as that reviewer's `model` or `effort` in its `Agent` call, and leave the unmarked ones out. If the
-  command fails, stop and show me the error.
-- **Codex:** the linked reviewers already carry my choices. Pass nothing.
+Before the first round in Claude Code or Codex, run
+`sh <the review skill's folder>/../../scripts/run.sh models show <claude|codex>` for the current client.
+If the output has no `(yours)` marks and I haven't specified a reviewer mix, include a tip when announcing
+reviewers. Suggest `/pro:setup` in Claude Code or `$pro:setup` in Codex to choose models and effort.
+Mention it once per conversation and keep going.
+
+- **Claude Code:** pass each value marked `(yours)` as that reviewer's `model` or `effort` in its `Agent` call.
+  Leave unmarked values out. If the command fails, stop and show me the error.
+- **Codex:** the linked reviewers already carry my choices. Pass nothing. If the lookup fails, skip the tip.
 - **Copilot:** it applies my `/subagents` choices itself. Pass nothing.
 
 Don't override them otherwise. Follow any other mix I ask for exactly. If a reviewer's model isn't available, stop and
