@@ -30,16 +30,16 @@ Report only findings within your area.
 
 ## Running code
 
-Prove a finding by reading first. When the case depends on runtime behaviour and reading can't settle it, write a
-scratch test ONLY under `<allocated proof directory>/` and run only that file:
+Read first. If a runtime check would help, choose a relevant existing unit test or test file and run
+it in place. If it doesn't cover the case, write a scratch test in `<allocated proof directory>/` and
+run just that file. Keep logs there too.
 
-- <the targeted test command, e.g. `bun test <allocated proof directory>/x.test.ts`>
+- <targeted runner syntax, e.g. `bun test <file> [-t <name>]`, and any limits on what may run>
 - <environment setup the tests need>
 
-As a reviewer, leave full test runs, project-wide typechecks and builds to the agent running the review.
-Don't edit any other file, don't run
-state-changing git commands (commit, checkout, switch, restore, reset, stash, rebase, merge, pull, worktree), don't
-install packages, no network.
+Stay within those limits. Skip tests that would write outside the proof directory, update snapshots or
+use the network. Leave full suites, project-wide typechecks and builds to the agent running the review.
+No other edits, state-changing Git commands, installs or network access.
 
 ## What to report
 
@@ -57,4 +57,5 @@ test that proves it if you wrote one. An issue without a concrete case is left o
 If you find nothing real, answer "No findings", then list what you checked.
 
 On a later round, check the fixes first and then the range you're given.
-If the round permits tests, recreate and rerun earlier proofs in the new directory.
+If the round permits tests, rerun existing tests in place and recreate scratch proofs in the new
+directory before rerunning them.
