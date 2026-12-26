@@ -6,6 +6,7 @@ case "${1:-}" in
   guard)      script=hooks/guard.ts ;;
   models)     script=skills/setup/models.ts ;;
   git)        script=skills/setup/git.ts ;;
+  reviewer)   script=skills/review-loop/reviewer.ts ;;
   review)     script=skills/peer-review/review.ts ;;
   codex-link) script=scripts/codex-link.ts ;;
   *) echo "Unknown pro helper: ${1:-}" >&2; exit 2 ;;

@@ -2,11 +2,12 @@
 // a file outside the plugin, so updates leave it alone. Only changed fields are stored: the rest follows the
 // defaults, future ones included.
 //
-//   bun --config=/dev/null --no-env-file models.ts show <claude|codex>
-//   bun --config=/dev/null --no-env-file models.ts set <claude|codex> <reviewer|all> [--model <model>] [--effort <effort>]
-//   bun --config=/dev/null --no-env-file models.ts reset <claude|codex> [<reviewer>]
+//   bun --config=/dev/null --no-env-file models.ts show <claude|codex|copilot>
+//   bun --config=/dev/null --no-env-file models.ts set <claude|codex|copilot> <reviewer|all> [--model <model>] [--effort <effort>]
+//   bun --config=/dev/null --no-env-file models.ts reset <claude|codex|copilot> [<reviewer>]
+//   bun --config=/dev/null --no-env-file models.ts route <reviewer|all> <claude|codex|copilot|default>
 //
-// GitHub Copilot isn't here: it keeps its own per-agent models, set with /subagents.
+// Native Copilot agents keep their own settings. These choices apply to its CLI launcher.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
@@ -15,17 +16,20 @@ import { parseArgs } from "node:util"
 
 import { type Choice, type Models, readModels } from "../../scripts/agents.ts"
 
-export type Harness = "claude" | "codex"
+export type Harness = keyof Models
 type List = Record<string, Partial<Choice>>
-export type Personal = Partial<Record<Harness, List>>
+export type Personal = Partial<Record<Harness, List>> & {
+  runtimes?: Record<string, Harness>
+}
 type Env = Record<string, string | undefined>
 
-const HARNESSES: Harness[] = ["claude", "codex"]
+export const HARNESSES: Harness[] = ["claude", "codex", "copilot"]
 const EFFORTS: Record<Harness, string[]> = {
+  copilot: ["low", "medium", "high", "xhigh", "max"],
   claude: ["low", "medium", "high", "xhigh", "max"],
   codex: ["low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
 }
-// Claude Code takes only these when a skill starts a reviewer, not full model ids.
+// Claude CLI accepts aliases and full claude-* model IDs.
 const CLAUDE_MODELS = ["haiku", "sonnet", "opus", "fable"]
 
 export const personalPath = (env: Env = process.env) =>
@@ -41,10 +45,15 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 // Why `choice` can't be used in `harness`, if it can't.
 function problem(harness: Harness, choice: Partial<Choice>) {
   const { model, effort } = choice
-  if (harness === "claude" && model && !CLAUDE_MODELS.includes(model)) {
-    return `Claude Code takes ${CLAUDE_MODELS.join(", ")}, not "${model}"`
+  if (
+    harness === "claude" &&
+    model &&
+    !model.startsWith("claude-") &&
+    !CLAUDE_MODELS.includes(model)
+  ) {
+    return `Claude Code takes ${CLAUDE_MODELS.join(", ")} or a claude-* ID, not "${model}"`
   }
-  if (model !== undefined && !/^[\w.:/-]+$/.test(model)) {
+  if (model !== undefined && !/^[\w][\w.:/-]*$/.test(model)) {
     return `"${model}" isn't a model name`
   }
   if (effort !== undefined && !EFFORTS[harness].includes(effort)) {
@@ -91,6 +100,17 @@ export function readPersonal(path = personalPath()): Personal {
         throw new Error(`${path}: ${harness} ${name}: ${why}`)
       }
     }
+  }
+  if (
+    data.runtimes !== undefined &&
+    (!isObject(data.runtimes) ||
+      Object.entries(data.runtimes).some(
+        ([name, client]) =>
+          !Object.hasOwn(readModels().codex, name) ||
+          !HARNESSES.includes(client as Harness)
+      ))
+  ) {
+    throw new Error(`${path}: invalid reviewer runtimes`)
   }
   return data as Personal
 }
@@ -185,9 +205,10 @@ export function reset(
   return Object.keys(rest).length ? { ...others, [harness]: rest } : others
 }
 
-const USAGE = `usage: models.ts show <claude|codex>
-       models.ts set <claude|codex> <reviewer|all> [--model <model>] [--effort <effort>]
-       models.ts reset <claude|codex> [<reviewer>]`
+const USAGE = `usage: models.ts show <claude|codex|copilot>
+       models.ts set <claude|codex|copilot> <reviewer|all> [--model <model>] [--effort <effort>]
+       models.ts reset <claude|codex|copilot> [<reviewer>]
+       models.ts route <reviewer|all> <claude|codex|copilot|default>`
 
 export function main(args: string[], env: Env = process.env): string {
   const { positionals, values } = parseArgs({
@@ -196,6 +217,26 @@ export function main(args: string[], env: Env = process.env): string {
     options: { model: { type: "string" }, effort: { type: "string" } }
   })
   const [command, harness, name] = positionals as [string, Harness, string?]
+  if (command === "route" && name) {
+    const path = personalPath(env)
+    const personal = readPersonal(path)
+    const runtimes = { ...personal.runtimes }
+    for (const reviewer of reviewers(readModels(), "codex", harness)) {
+      if (name === "default") {
+        delete runtimes[reviewer]
+      } else if (HARNESSES.includes(name as Harness)) {
+        runtimes[reviewer] = name as Harness
+      } else {
+        throw new Error("Choose claude, codex, copilot or default")
+      }
+    }
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(
+      path,
+      `${JSON.stringify({ ...personal, runtimes }, null, 2)}\n`
+    )
+    return JSON.stringify(runtimes)
+  }
   if (!HARNESSES.includes(harness)) {
     throw new Error(USAGE)
   }

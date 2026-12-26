@@ -39,9 +39,9 @@ sh scripts/run.sh codex-link
 codex
 ```
 
-Codex installs a copy. After editing a skill or hook, rerun `codex plugin add pro@pro-skills` and start a new
-session. Review the guard in `/hooks`. With custom reviewer models, rerun `sh scripts/run.sh codex-link` after
-editing reviewers. The default reviewers follow the clone directly.
+Codex installs a copy. After editing a skill, reviewer or hook, rerun `codex plugin add pro@pro-skills` and start a new
+session. Review the guard in `/hooks`. For native agents with custom models, rerun `sh scripts/run.sh codex-link` after
+editing reviewers. Native links without overrides follow the clone directly.
 The temporary home has its own settings and may need a separate sign-in. Close the shell to return to your usual setup.
 
 ### GitHub Copilot CLI
@@ -79,6 +79,7 @@ The [agent-writing skill](skills/agent-writing/SKILL.md) covers the trade-offs.
 
 Edit the reviewer instructions in [agents/](agents) and the default models and efforts in [models.json](models.json).
 To change only your own models, use [setup](skills/setup) instead.
+
 Then regenerate every client's definitions.
 
 ```sh
@@ -89,6 +90,12 @@ bun run test
 Check the changes to Claude frontmatter in `agents/`, the generated TOML in [codex/agents/](codex/agents) and the
 generated Copilot agents in [com.github.copilot/agents/](com.github.copilot/agents). Include them all in your
 commit. The tests check that the generated files match their sources.
+
+The [launcher](skills/review-loop/reviewer.ts) reads the role body directly. Check
+`sh scripts/run.sh reviewer show <client>` with a temporary `XDG_CONFIG_HOME`. For changes to permissions,
+try a fresh session and two resumes with each signed-in CLI in a disposable fixture. Check the visible tools
+and confirm that only the current proof directory accepts writes, then omit `--proof` and retry.
+Copilot stays read-only throughout. Check the actual files as well as the answers.
 
 The two review skills share [reviewer selection](skills/review-loop/references/reviewers.md),
 [the brief](skills/review-loop/references/brief-template.md) and
@@ -136,13 +143,16 @@ evidence for a failed command (`failed`), a time limit (`timeout`), or missing o
 (`incomplete`). It skips raw stderr, continues the batch, and exits nonzero if any trial failed to complete.
 Setup errors stop the batch immediately.
 
+The Codex `clean-review` and `dropped-behaviour` plugin trials explicitly request native reviewers.
+Their shell cannot authenticate a child CLI. Test the launcher separately as described above.
+
 Score each completed answer by hand against the graders listed in its JSON file. Use the recorded Git history
 to check citations. Compare the before and after Git status for unexpected edits and commits. An unchanged
 status alone cannot prove that a run was read-only, especially for files that started untracked. Compare how
 often the answers pass, then compare elapsed time, tool counts, and reported token usage. For routing
 checks, inspect the recorded commands mentioning `SKILL.md` and reviewer launches. If the CLI omits the
 evidence a check needs, mark it unknown. The runner reports reviewer isolation as unknown unless the
-launch events expose `fork_turns`. No second model grades the answers.
+native launch events expose `fork_turns`. A launcher command alone cannot prove isolation. No second model grades the answers.
 
 ## Change the guard or plugin setup
 

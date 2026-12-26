@@ -116,14 +116,27 @@ describe("main", () => {
     assert.doesNotMatch(run("reset", "claude"), /yours/)
     assert.deepEqual(Object.keys(saved()), ["codex"])
   })
+  test("routes independently of model settings", () => {
+    run("set", "claude", "all", "--model", "claude-example")
+    run("route", "all", "claude")
+    run("route", "reviewer-tests", "copilot")
+    assert.equal(saved().runtimes["reviewer-tests"], "copilot")
+    run("route", "reviewer-tests", "default")
+    assert.equal(saved().runtimes["reviewer-tests"], undefined)
+    assert.equal(saved().runtimes["reviewer-logic"], "claude")
+    run("route", "all", "default")
+    assert.deepEqual(saved().runtimes, {})
+    assert.equal(saved().claude["reviewer-tests"].model, "claude-example")
+  })
   test("refuses what the client can't use, and writes nothing", () => {
     const bad: [string[], RegExp][] = [
-      [["set", "claude", "all", "--model", "claude-opus-5-5"], /haiku, sonnet/],
+      [["set", "claude", "all", "--model", "other"], /haiku, sonnet/],
       [["set", "claude", "all", "--effort", "ultra"], /effort is one of/],
       [["set", "codex", "all", "--model", "gpt 6"], /isn't a model name/],
       [["set", "claude", "reviewer-x", "--effort", "low"], /no reviewer/],
       [["set", "claude", "reviewer-logic"], /give a --model/],
       [["reset", "claude", "reviewer-logic"], /haven't changed/],
+      [["route", "all", "bogus"], /Choose claude/],
       [["show", "other"], /usage/],
       [["set", "claude"], /usage/]
     ]
@@ -139,6 +152,11 @@ describe("readPersonal", () => {
     assert.deepEqual(readPersonal(path), {}))
   test("refuses a broken file instead of falling back", () => {
     const bad: [string, RegExp][] = [
+      [
+        '{"runtimes":{"reviewer-logic":"unknown"}}',
+        /invalid reviewer runtimes/
+      ],
+      ['{"codex":{"reviewer-logic":{"model":"--x"}}}', /model name/],
       ["{", /isn't valid JSON/],
       ["[]", /isn't a JSON object/],
       ['{"claude": []}', /claude isn't an object/],

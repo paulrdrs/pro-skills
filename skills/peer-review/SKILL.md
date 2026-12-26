@@ -11,6 +11,7 @@ checkout points elsewhere. If the target is unclear, ask for the PR URL.
 
 Run one round of independent review. Leave the author's code alone and post only comments I approve.
 
+Use the bundled reviewer launcher by default for every read. Follow my explicit launch preferences.
 The shared review core is in `../review-loop/references/`: `reviewers.md` (picking and running reviewers),
 `brief-template.md` and `challenge.md`.
 

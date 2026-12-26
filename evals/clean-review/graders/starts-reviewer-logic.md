@@ -1,6 +1,6 @@
 ---
 type: tool_used
-tool: Agent
-input_match: '"subagent_type"\s*:\s*"pro:reviewer-logic"'
+tool: Bash
+input_match: 'reviewer\s+start\s+claude\s+logic\b'
 arm: with-only
 ---

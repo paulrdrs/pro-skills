@@ -26,32 +26,23 @@ next review. A preference grants no permission to commit or publish. For Git alo
 
 ## Reviewer models
 
-In GitHub Copilot, use `/subagents` to choose a `reviewer-*` agent and set its model and effort. Stop here
-for Copilot models. The remaining steps apply to Claude Code and Codex.
+Use `sh <this skill's folder>/../../scripts/run.sh` for `run` below. The client is `claude`,
+`codex` or `copilot`. Each reviewer uses the current client's CLI unless I pick another.
+A route applies across all clients. It uses the chosen CLI's own sign-in, model settings and usage allowance.
 
-`models.ts` below is `sh <this skill's folder>/../../scripts/run.sh models`. `<client>` is the one you're running in, `claude` or
-`codex`, unless I name the other.
+1. Run `run reviewer show <client>` for the effective mix. For each CLI in use, run
+   `run models show <cli>` to see which model and effort values are mine. Stop and show me any error.
+2. If I haven't specified changes, show the table and ask what to change. Save only what I request.
+   Use `reviewer-logic`, `reviewer-tests`, `reviewer-docs`, `reviewer-ui`, `reviewer-final` or `all`.
+   - `run models route <reviewer|all> <cli|default>` pins a CLI or restores the current client.
+   - `run models set <cli> <reviewer|all> [--model <id>] [--effort <effort>]` changes that CLI's choices.
+     Claude accepts exact `claude-` IDs and aliases like `sonnet`. For Codex, check visible models and
+     supported reasoning levels in `$CODEX_HOME/models_cache.json` (default `~/.codex`).
+     Confirm unfamiliar choices with me before saving.
+   - `run models reset <cli> [<reviewer>]` clears that CLI's overrides for one reviewer or all. Routes stay in place.
+3. Check `run reviewer show <client>` again. Report reviewer, CLI, model, effort and my overrides.
+   New reviewers pick up changes immediately. Resumed reviewers keep their original choices.
 
-1. **Show what's set.** Run `models.ts show <client>` and give me the result as a table: reviewer, model, effort,
-   and which values are mine. A value that isn't marked `(yours)` is the plugin's default and follows its updates.
-   If the command says my file can't be used, show me the error and stop. If I already said what to change, skip the
-   table here and give me only the final one.
-2. **Agree on the change.** If I already said what I want, take it. Otherwise ask what to change, and offer to leave
-   everything as it is. If I want no change, stop here.
-   - **Claude Code** takes `haiku`, `sonnet`, `opus` or `fable`, and an effort from `low` to `max`. These names
-     follow the newest version. Only the plugin's defaults can name an exact one, such as `claude-sonnet-5-6`.
-   - **Codex** takes a model id. Offer the ones in `models_cache.json` in the Codex home (`$CODEX_HOME`, or
-     `~/.codex`) with `"visibility": "list"`, each with its `supported_reasoning_levels`. If I name a model or
-     effort that isn't there, tell me and ask before you save it.
-3. **Save it.** Leave out the flag for anything I didn't mention, so it keeps following the default.
-   - Change: `models.ts set <client> <reviewer|all> [--model <model>] [--effort <effort>]`
-   - Back to the defaults: `models.ts reset <client> [<reviewer>]`, or the whole client without a reviewer
-4. **For Codex, relink the reviewers:** `sh <this skill's folder>/../../scripts/run.sh codex-link`. If it fails, tell me
-   that the choice is saved but not in use yet, and why.
-
-You're done when the table the last command printed matches what I asked for and, for Codex, the relink succeeded.
-
-### What to give me
-
-- **The final table,** with my values marked.
-- **When it applies:** in Claude Code, from the next review. In Codex, in a new session.
+Only for explicitly requested native agents, use Copilot's `/subagents` or relink Codex reviewers
+with `run codex-link` and start a new session. Report any relink failure. Native Claude agents use
+the client's Agent options and may support fewer model names.

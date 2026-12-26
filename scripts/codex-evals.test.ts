@@ -82,6 +82,13 @@ test("only explicit invocations need translating for the plugin and baseline", (
   const review = cases("dropped-behaviour")[0].prompt
   assert.equal(codexPrompt(review, "/plugin"), review)
   assert.equal(codexPrompt(review), review)
+  assert.match(codexPrompt(review, "/plugin", "clean-review"), /native Codex/)
+  assert.match(
+    codexPrompt(review, "/plugin", "dropped-behaviour"),
+    /native Codex/
+  )
+  assert.equal(codexPrompt(review, undefined, "clean-review"), review)
+  assert.equal(codexPrompt(review, "/plugin", "own-branch"), review)
 })
 
 test("report only observable evidence of fresh reviewer context", () => {
@@ -125,15 +132,35 @@ test("report only observable evidence of fresh reviewer context", () => {
         exit_code: 0
       }
     },
+    {
+      type: "item.completed",
+      item: {
+        type: "command_execution",
+        command: "sh scripts/run.sh reviewer start codex logic",
+        exit_code: 0
+      }
+    },
+    {
+      type: "item.completed",
+      item: {
+        type: "command_execution",
+        command: "sh scripts/run.sh reviewer continue logic-abc123",
+        exit_code: 0
+      }
+    },
     { type: "item.completed", item: { type: "agent_message", text: "fresh" } },
     { type: "turn.completed", usage: { output_tokens: 7 } }
   ].map((event) => JSON.stringify(event))
   assert.deepEqual(observations(events.join("\n")), {
     complete: true,
     malformedEvents: 0,
-    tools: 1,
+    tools: 3,
     usage: { output_tokens: 7 },
-    commands: ["cat review-loop/SKILL.md"],
+    commands: [
+      "cat review-loop/SKILL.md",
+      "sh scripts/run.sh reviewer start codex logic",
+      "sh scripts/run.sh reviewer continue logic-abc123"
+    ],
     spawns: [],
     isolation: "unknown"
   })
@@ -163,6 +190,11 @@ test("the CLI isolates trials, stages no graders and keeps the key out of setup"
     cpSync(
       join(dirname(import.meta.dir), "evals", "recall"),
       join(root, "evals", "recall"),
+      { recursive: true }
+    )
+    cpSync(
+      join(dirname(import.meta.dir), "evals", "clean-review"),
+      join(root, "evals", "clean-review"),
       { recursive: true }
     )
     const scaffold = join(root, "evals", "recall", "scaffold.sh")
@@ -198,7 +230,7 @@ test "$CODEX_API_KEY" = example
 test "$1 $2 $3" = "-a never exec"
 test "$CODEX_HOME" = "$HOME/.codex"
 test -e "$CODEX_HOME/agents/pro/reviewer-logic.toml"
-test -e notes.md
+test -e notes.md || test -e paging.js
 echo changed >> README.md
 while [[ "$1" != -o ]]; do shift; done
 cat > "$2"
@@ -224,6 +256,10 @@ echo '{"type":"turn.completed","usage":{"input_tokens":10}}'
     const dir = result.stdout.toString().split("\n")[0]
     const read = (n: number) =>
       JSON.parse(readFileSync(join(dir, `recall-${n}.json`), "utf8"))
+    const clean = JSON.parse(
+      readFileSync(join(dir, "clean-review-1.json"), "utf8")
+    )
+    assert.match(clean.prompt, /native Codex/)
     const first = read(1)
     assert.equal(first.status, "completed")
     assert.equal(first.answer, first.prompt)

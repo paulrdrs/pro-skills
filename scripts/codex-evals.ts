@@ -145,7 +145,18 @@ export function cases(name?: string) {
 
 // The CLI receives a text prompt, without the interactive skill picker. Give
 // explicitly invoked skills a path too, since they're hidden from discovery.
-export function codexPrompt(prompt: string, plugin?: string) {
+export function codexPrompt(
+  prompt: string,
+  plugin?: string,
+  scenario?: string
+) {
+  // The eval shell has neither credentials nor network access.
+  if (
+    plugin &&
+    (scenario === "clean-review" || scenario === "dropped-behaviour")
+  ) {
+    return `${prompt}\nUse native Codex agents for any independent reads in this sandbox.`
+  }
   return prompt.replace(/^\/pro:([a-z-]+)\s+/, (_, name) => {
     const file = plugin && join(plugin, "skills", name, "SKILL.md")
     return file && existsSync(file) ? `$pro:${name} (read ${file}) ` : ""
@@ -189,7 +200,8 @@ export function observations(jsonl: string) {
       item.type === "command_execution" &&
       item.exit_code === 0 &&
       typeof item.command === "string" &&
-      item.command.includes("SKILL.md")
+      (item.command.includes("SKILL.md") ||
+        /run\.sh['"]?\s+reviewer\s+(start|continue)\s/.test(item.command))
     ) {
       commands.push(item.command)
     }
@@ -324,7 +336,7 @@ export function run(args: string[]) {
           git("status", "--porcelain=v2", "--branch", "-uall")
         const history = git("log", "--all", "--format=%H %s")
         const before = status()
-        const prompt = codexPrompt(c.prompt, plugin)
+        const prompt = codexPrompt(c.prompt, plugin, c.name)
         const answer = join(temp, "answer.md")
         const start = Date.now()
         const trial = spawnSync(
