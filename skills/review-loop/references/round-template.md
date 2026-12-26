@@ -1,7 +1,10 @@
 # Round <n>
 
-The branch is now at `<new tip>` (base still `<base>`). Read `git diff <tip you last read>..<new tip>`. Your new proof directory is
-`<allocated proof directory, or read only>`. The first brief's rules still apply.
+The branch is now at `<new tip>` (base still `<base>`). Read `git diff <tip you last read>..<new tip>`.
+
+This round: `<absolute proof directory or read only>`. This replaces the previous assignment.
+Use this directory for all scratch files and logs. Substitute it in the brief's targeted test command.
+If `read only`, write nothing and run no tests. All other rules from the brief still apply.
 
 ## What changed
 

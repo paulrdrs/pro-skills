@@ -79,11 +79,14 @@ When tests are permitted, the coordinator creates a fresh directory for each rev
 From the checkout root (or package if required for test discovery), check that `__review_tmp__` is absent
 or a real directory. Refuse symlinks. For example, for the logic reviewer run
 `mkdir -p __review_tmp__ && mktemp -d __review_tmp__/logic-XXXXXXXX`.
-Use the reviewer's area (`logic`, `tests`, `ui`, `docs`, or `final`) and exactly eight Xs. Put the absolute path
-in that reviewer's brief. If allocation fails, keep the review static and report what couldn't be tested.
+Use the reviewer's area (`logic`, `tests`, `ui`, `docs`, or `final`) and exactly eight Xs, which `mktemp` replaces
+with letters and digits. Never make up the name, such as `logic-round2`: the guard blocks writes to it.
+Put the absolute path in that reviewer's brief or round file. If allocation fails, keep the review static and
+report what couldn't be tested.
 
 The guard checks the directory name, area and symlinks. It cannot identify which session created a directory.
-Use only the path assigned in the brief, even for logs. Keep the coordinator's scratchpad separate.
+Use only the current assignment (the brief in round 1, the round file after that) for tests and logs.
+Keep the coordinator's scratchpad separate.
 
 ## While they run
 
