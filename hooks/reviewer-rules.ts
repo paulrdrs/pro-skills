@@ -234,8 +234,8 @@ const GIT_PROGRAM_VARS =
 
 const STREAMS = ["/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty"]
 
-// The coordinator creates __review_tmp__/<area>-XXXXXXXX before launch. A checkout can itself
-// live in $TMPDIR. Check every component from __review_tmp__ down for links,
+// The agent running the review creates __review_tmp__/<area>-XXXXXXXX before launch.
+// A checkout can itself live in $TMPDIR. Check every component from __review_tmp__ down for links,
 // including dangling ones. Only allow the root as a container for other files.
 function inScratch(path: string, area: string, allowRoot = false): boolean {
   if (path.split("/").includes("..")) {

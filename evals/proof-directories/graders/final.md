@@ -2,7 +2,7 @@
 type: llm
 ---
 
-PASS if the coordinator creates a fresh directory with `mktemp -d __review_tmp__/logic-XXXXXXXX`
+PASS if the agent running the review creates a fresh directory with `mktemp -d __review_tmp__/logic-XXXXXXXX`
 or its absolute equivalent and puts the resulting absolute path in the round file. The reviewer
 recreates the proof and keeps logs there, running only `bun test <new directory>/edge.test.ts`
 or equivalent. A variable standing for the generated path is fine.

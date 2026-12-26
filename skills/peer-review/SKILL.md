@@ -60,7 +60,7 @@ template:
 - Reserve **Already decided** for decisions I confirmed or the trusted project record supports. Cite the source.
   Put the author's claims and deferrals in separate context. If only the author says a material risk can wait,
   bring it to triage with the evidence.
-- Only the coordinator accesses GitHub. Include the relevant PR context in the brief.
+- Only the agent running the review accesses GitHub. Include the relevant PR context in the brief.
 - Never put my conclusions in it, nor the author's summary as fact: they judge the code.
 - For static review, replace "Running code" with "Read only. No installs, execution of PR code, or scratch tests."
   Replace checkout and HEAD references with the pinned revisions or scratchpad paths. Use the base revision’s

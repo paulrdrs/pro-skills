@@ -75,7 +75,7 @@ scratchpad: the session's scratchpad in Claude Code, a fresh folder under `$TMPD
 
 ## Allocate proof directories
 
-When tests are permitted, the coordinator creates a fresh directory for each reviewer in each round.
+When tests are permitted, the agent running the review creates a fresh directory for each reviewer in each round.
 From the checkout root (or package if required for test discovery), check that `__review_tmp__` is absent
 or a real directory. Refuse symlinks. For example, for the logic reviewer run
 `mkdir -p __review_tmp__ && mktemp -d __review_tmp__/logic-XXXXXXXX`.
@@ -86,7 +86,7 @@ report what couldn't be tested.
 
 The guard checks the directory name, area and symlinks. It cannot identify which session created a directory.
 Use only the current assignment (the brief in round 1, the round file after that) for tests and logs.
-Keep the coordinator's scratchpad separate.
+Keep the scratchpad of the agent running the review separate from proof directories.
 
 ## While they run
 
@@ -101,9 +101,10 @@ Keep the coordinator's scratchpad separate.
 
 ## Runs are targeted
 
-Reviewers run only the proof tests in their briefs. The coordinator starts with targeted checks.
-Follow the repo's required checks and verify what CI covers before relying on it. If needed and authorized,
-the coordinator can run broader checks. Report anything left unverified.
+Reviewer subagents run only the proof tests their briefs permit.
+The agent running the review starts with targeted checks and follows the repo's required checks.
+It can run the full suite locally when needed and authorized. Before relying on CI, verify what it covers.
+Report anything left unverified.
 
 Examples of targeted runs include one scratch test, the test files for the modules a fix touched, lint and format on
 the changed files. Use the repo's runner in its targeted form, such as `bun test <file>`,
