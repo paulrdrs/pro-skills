@@ -38,16 +38,21 @@ A later change removed the lock. The delay stayed. Now you know what to check be
 
 You switch helpers while adding a batch limit to payment reminders. Both tests pass.
 
-“Review my branch. What did I miss?”
+“Open a PR.”
 
 > The new helper includes disputed invoices. Those customers now get reminders.
 
-The reviewers read both helpers [outside the diff](evals/dropped-behaviour).
-Ask for a fix and they’ll check it too.
+Before opening the PR, the agent runs `review-loop`. The reviewers read both helpers
+[outside the diff](evals/dropped-behaviour). Ask the agent to push a fix and it checks the new commits first.
 
 ## My turn to [`peer-review`](skills/peer-review)
 
-“Take a look at Sam’s PR. Anything worth a comment?”
+Sam sends you a PR. Paste the link after the command.
+
+| Client | Example |
+| --- | --- |
+| Claude Code or Copilot | `/pro:peer-review https://github.com/example/shop/pull/42` |
+| Codex | `$pro:peer-review https://github.com/example/shop/pull/42` |
 
 > `cart.js:18` · could we handle an empty cart here? `items[0].price` throws when I remove the last item.
 
@@ -66,8 +71,7 @@ claude plugin marketplace add paulrdrs/pro-skills
 claude plugin install pro@pro-skills --scope user
 ```
 
-Start a new session on a branch with committed changes and try **`/pro:review-loop`**.
-Check `/skills` for `pro:` skills and `/agents` for `pro:reviewer-*`.
+Start a new session. Check `/skills` for `pro:` skills and `/agents` for `pro:reviewer-*`.
 
 <details>
 <summary>Optional Claude Code settings</summary>
@@ -98,7 +102,7 @@ The last command links the reviewers into `~/.codex/agents/pro` (or `$CODEX_HOME
 Open `/hooks` and review the guard. Codex skips it until you trust it and asks again when it changes.
 Plugin hooks need Codex 0.175 or later.
 
-Start a new session on a branch with committed changes and try **`$pro:review-loop`**.
+Start a new session to load the reviewers.
 
 ### GitHub Copilot CLI
 
@@ -107,26 +111,25 @@ copilot plugin marketplace add paulrdrs/pro-skills
 copilot plugin install pro@pro-skills
 ```
 
-Start a new session on a branch with committed changes and try **`/pro:review-loop`**.
-The guard only runs in folders you trust. Check `/subagents` for `reviewer-*`.
+Start a new session. The guard only runs in folders you trust. Check `/subagents` for `reviewer-*`.
 
 ## Skills
 
-Ask for these six in plain English, or use `/pro:<name>` in Claude Code and Copilot or `$pro:<name>` in Codex.
+Your agent can pick up these five skills from the task. You don’t need to name them.
 
 | Skill | Try it |
 | --- | --- |
-| [review-loop](skills/review-loop) | “Review my branch before I push. What did I miss?” |
-| [peer-review](skills/peer-review) | “Review PR #42 and draft comments I can send to the author.” |
+| [review-loop](skills/review-loop) | “Push these changes to my PR.” |
 | [why](skills/why) | “Why do we wait 45 seconds before retrying? Do we still need to?” |
 | [technical-writing](skills/technical-writing) | “Show me how to use the CSV export in one README example.” |
 | [agent-writing](skills/agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
 | [unslop](skills/unslop) | “Shorten these release notes. Keep the migration steps.” |
 
-Start these six by name, for example `/pro:recall` or `$pro:recall`.
+Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 
 | Skill | What it does |
 | --- | --- |
+| [peer-review](skills/peer-review) | Review someone else’s PR and draft comments for approval. |
 | [recall](skills/recall) | Pick up where you left off in this workspace. |
 | [sharpen](skills/sharpen) | Get a prompt you can edit before the work starts. |
 | [reflect](skills/reflect) | Get perspectives you missed in the conversation. |
@@ -141,12 +144,16 @@ updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/m
 In Copilot, use `/subagents` instead. On Auto, all
 reviewers use the model Copilot picks.
 
-**Fixes.** By default, the review loop folds fixes into earlier commits only on unpublished branches.
+**Fixes.** When preparing or updating your PR, the agent fixes confirmed issues and nits, commits the
+fixes and sends them back for review. It stops after five rounds if anything still needs work. A standalone review
+leaves the branch alone unless you ask for fixes.
+
+By default, the review loop folds fixes into earlier commits only on unpublished branches.
 Use `/pro:setup` or `$pro:setup` to keep fixes separate or to allow rewriting your published branch.
 All three clients read the global Git setting [`pro.reviewFixups`](skills/setup/SKILL.md#git-preference).
 
-**Permissions.** A review reports findings by default. Ask explicitly for fixes, commits, pushes, PRs or
-posted comments. Peer review uses your existing GitHub connection and starts with static analysis.
+**Permissions.** Opening a PR or updating it with changes includes the push it needs. Preparing a PR
+locally doesn't publish it. Peer review uses your GitHub connection and posts only with your approval.
 Running someone else’s PR code requires isolation or your explicit approval.
 
 The [guard](hooks/guard.ts) checks Git commands and reviewer activity. It can miss commands, and tests can

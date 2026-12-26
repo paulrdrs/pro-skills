@@ -2,7 +2,8 @@
 
 ## Commit fixes
 
-Commit only when requested. Give a change that stands on its own a regular commit following the repo's rules.
+PR fix mode includes committing the review fixes unless I say otherwise. For standalone work, commit only when requested.
+Give a change that stands on its own a regular commit following the repo's rules.
 For corrections to branch commits, run the following from the checkout after a successful `git fetch --tags origin`.
 Use the full merge base from the review brief.
 
@@ -41,8 +42,9 @@ before rebasing or pushing.
 
 ## Publish
 
-Push only when requested, including a push needed to open a requested PR. Verify the destination remote
-and branch and confirm HEAD still equals the reviewed tip (or its verified folded replacement).
+A request to open a PR or update it with changes includes the push it needs. Marking a PR ready alone
+doesn't authorize a push. Never publish if the review depends on uncommitted fixes. Verify the destination
+remote and branch and confirm HEAD still equals the reviewed tip (or its verified folded replacement).
 Set `remote`, `branch` and `tip` to that remote, branch name and full commit ID. Set `approved_url`
 to the single approved push URL. Stop on any mismatch or multiple URLs. Keep credentials out of the report.
 

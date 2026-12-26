@@ -1,12 +1,15 @@
 ---
 name: peer-review
-description: Review a pull request someone else opened, a person's or an agent's - one round of independent reviewer subagents by area, every finding challenged, triaged with me, drafted as review comments, and posted as one review only when I say so. Use when asked to review a PR I didn't write ("review this PR", a PR link plus "review it", "peer review"). My own branches go to pro:review-loop.
+description: "Review the PR at the URL I provide. Check findings with independent reviewers and draft comments for my approval."
+disable-model-invocation: true
 ---
 
 # Peer review
 
-One round, no fixes: the PR is its author's. The output is a set of checked findings, then the review comments I
-post. Nothing goes on the PR until I say so.
+Use the host, repository and PR number from the URL I pass with the command, even if the current
+checkout points elsewhere. If the target is unclear, ask for the PR URL.
+
+Run one round of independent review. Leave the author's code alone and post only comments I approve.
 
 The shared review core is in `../review-loop/references/`: `reviewers.md` (picking and running reviewers),
 `brief-template.md` and `challenge.md`.

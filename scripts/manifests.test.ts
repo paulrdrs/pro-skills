@@ -51,6 +51,7 @@ describe("skill discovery", () => {
       assert.ok(frontmatter)
       const metadata = Bun.YAML.parse(frontmatter[1]) as {
         name: string
+        description: string
         "disable-model-invocation"?: boolean
       }
       const file = join(dir, "agents/openai.yaml")
@@ -60,6 +61,17 @@ describe("skill discovery", () => {
           })
         : {}
       assert.equal(metadata.name, name)
+      if (name === "review-loop") {
+        assert.match(metadata.description, /the usual review/i)
+        assert.match(metadata.description, /review with subagents/i)
+      }
+      if (name === "peer-review" || name === "review-loop") {
+        assert.equal(
+          metadata["disable-model-invocation"] ?? false,
+          name === "peer-review",
+          "Only the user starts peer-review. Agents can start review-loop."
+        )
+      }
       assert.equal(
         codex.policy?.allow_implicit_invocation ?? true,
         !metadata["disable-model-invocation"]

@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Review my own branch or changes with independent reviewer subagents, and challenge every finding before I see it. Use for any request to review, check or look over my own work, however small the diff ("review my branch", "look over my changes before I push", "run the review loop"), and before opening or marking ready a PR of mine. Fix, re-review and publish only as requested. Someone else's PR goes to pro:peer-review.
+description: "Run automatically before opening a PR, marking it ready, or pushing new changes to an existing PR of mine. Use for 'open a PR', 'push the fix to my PR', 'update the PR with these changes' and requests to review or look over my own branch, including 'the usual review' and 'review with subagents'. No separate review request needed. Skip title or description edits alone and PRs opened by someone else."
 ---
 
 # Review loop
@@ -13,15 +13,15 @@ own read adds to theirs and never replaces it. If you can't launch one, stop and
 
 ## Scope
 
-- **Review only by default.** Review the committed range without modifying the branch. Flag uncommitted changes
-  as outside that range. Skip setup commits, fixes, mutation checks and history edits. Run one round and any
-  required final pass, then report. A request to review with agents or run the loop is enough for this mode.
-- **Fix when requested.** Apply only the agreed fixes and re-review them. If I haven't authorized commits, leave
-  the fixes unstaged, check the working diff and report it. Leave unrelated changes alone.
-- **Commit only when authorized.** [Git preferences](references/git.md) govern how fixes land. By default,
-  preserve published history. A preference never authorizes a commit or push.
-- **Publish when requested.** A push request covers only the push. Opening a PR includes the push it needs.
-  If unresolved issues remain, report them before publishing. Never infer publication from a request for fixes.
+- **Preparing or updating my PR** defaults to fix mode. Challenge findings, fix confirmed issues and nits
+  within scope, commit the fixes and have reviewers check them again. This includes opening a PR, marking it
+  ready and pushing changes to its branch. Don't wait for a separate request to fix or re-review.
+- **A standalone review** is read-only unless I ask for fixes. Review the committed range, flag uncommitted
+  changes separately and report after one round and any required final pass. No edits or mutation checks.
+- **My explicit limits win.** Leave unrelated edits alone. If I ask for fixes without commits, leave them
+  unstaged and review the isolated working diff. If I forbid fixes, report findings without changing the branch.
+- **Publication is separate.** Preparing a PR locally doesn't authorize a push. Open, update, mark ready
+  or push only as requested. Never publish unresolved findings as a clean review.
 
 Keep these limits if following a repo-specific skill.
 
@@ -36,8 +36,14 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
 1. If authorized, commit the change on its own branch following the repo’s commit rules.
 2. Run the targeted checks for what the change touches: the test files for the changed modules, and lint and format
    on the changed files (`references/reviewers.md`, "Runs are targeted"). Report failures. Fix and rerun only within the agreed scope. Check what CI covers.
-3. Resolve the range: `git fetch origin`, then the base is `git merge-base HEAD origin/<default branch>` and the tip
-   `git rev-parse HEAD`. Every reviewer gets the same pair.
+3. Resolve the target before reusing a review. For an existing PR, check its current base repository
+   and branch. For a new PR, use the requested target or the repository default. For standalone review,
+   use the requested comparison or the default branch. Fetch the target and use
+   `git merge-base HEAD <fetched target>` and `git rev-parse HEAD` as every reviewer's base and tip.
+   If the target is unclear or unavailable, stop and say why.
+   Reuse clean results only for the same target, merge base and tip. Check that they cover every reviewer
+   and pass required now. Run any missing reads, including a newly requested final pass. Review the full
+   range again after a retarget or new work outside this loop. Don't restart the loop for its own push.
 4. Pick the reviewers as `references/reviewers.md` says. For a change in the high-risk row, `reviewer-final` comes
    after the rounds (below), not in round 1.
 5. Write the brief from `references/brief-template.md`, in the scratchpad (`references/reviewers.md`). Follow its proof
@@ -53,72 +59,71 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
 1. **Wait for every reviewer** asked to read this round before changing anything. Then check the commit, the status
    and the reflog again. Only untracked files in this round's allocated directories may be new.
    If anything else changed, stop, discard the answers and tell me which round and reviewers were involved.
-2. **Challenge each finding** as `references/challenge.md` says. Fix only when authorized. Decline a finding that isn't real
-   or that contradicts a decision of mine, and keep the reason. Handle issues and nits in round 1; from round 2, issues
-   only, even when an answer includes a nit. A fix that rewords text I approved comes back to me first.
-   - **Only in fix mode.** For a missing or ineffective test, [verify the mutation](references/challenge.md#verify-a-mutation).
-     Decline the coverage finding only if an existing assertion catches the specific regression. If the regression
-     survives, add or correct a test and verify it the same way. Report inconclusive results as unverified.
-3. **Clear the scratch.** Archive and remove only this round's scratch files. For review only, proceed to the
-   final pass if needed, then report. For uncommitted fixes, run targeted checks and review the working diff.
-   Complete any required final pass, then report and stop. Leave the fixes unstaged.
-4. **Run the targeted checks** for what the fixes touched, until they pass with no further changes.
-5. **If commits are authorized,** follow [Commit fixes](references/git.md#commit-fixes).
-6. **Send the next round** from `references/round-template.md` to each continuing reviewer. If tests are permitted,
-   [allocate a fresh proof directory](references/reviewers.md#allocate-proof-directories) for each. If tests are
-   off limits or allocation fails, mark the round `read only` for that reviewer. The round file has the diff
-   from the tip it last read to the new tip, the fixes (theirs and other reviewers'), and the declines with reasons.
-   Record the tip each reviewer reads. A reviewer whose answer was clean and whose area no fix touched keeps that
-   answer and sits the round out; tell me.
-7. **Repeat until the loop ends:**
-   - It ends when no reviewer's latest answer has an issue. An answer with only nits counts as clean.
-   - From round 2, it also ends when the round's accepted issues were fixed without touching shipped code (the
-     product's source, config, migrations, build scripts; not tests, fixtures, comments or docs), judged by
-     `git diff --name-only <tip in this round's brief>..HEAD`. Before ending this way, [verify each added test](references/challenge.md#verify-a-mutation)
-     catches its intended regression. Inconclusive evidence cannot end the loop early.
+2. **Challenge issues and nits every round** using [these checks](references/challenge.md). Record why you
+   decline a finding. If a fix would reword text I approved or change the agreed behaviour, ask me first.
+   In fix mode, [verify missing or ineffective tests](references/challenge.md#verify-a-mutation). Decline
+   a coverage gap only if the intended assertion catches the regression. Report inconclusive evidence.
+3. **Clear the scratch.** Archive and remove only this round's scratch files. For review only, proceed to
+   the final pass if needed, then report. In fix mode, a round is clean only when no accepted issue or nit
+   remains and reviewers have checked the latest fixes. Only then proceed to the final pass or publication.
+4. **Limit the loop to five rounds**, counting the first read, follow-ups and any required final pass.
+   If round five leaves a valid finding or another read is still needed, stop before publishing and ask me
+   how to proceed. Report the remaining findings, their causes and what you tried. Never skip a required read
+   or start round six on your own.
+5. **Fix each confirmed issue and nit.** Check for [recurring causes](#when-findings-keep-coming-back) first.
+   Add regression coverage where it helps. Run targeted checks until
+   they pass. [Commit fixes](references/git.md#commit-fixes) against the commits that introduced them
+   when my Git settings and the repo allow it. Keep fixes separate when folding is unsafe or disabled.
+   If commits are off limits, skip the Git steps. Give reviewers the isolated diff instead of a new commit.
+6. **Send another round after every fix**, including a change only to tests, docs or wording. Continue the
+   reviewers who raised the findings and those whose areas changed. A clean reviewer whose area is untouched
+   keeps that result. Tell me who sits out. Use [the round template](references/round-template.md) with the
+   diff since each reviewer's last read, all fixes and any declines with reasons. Record what each read.
+   When tests are permitted, [allocate fresh proof directories](references/reviewers.md#allocate-proof-directories).
+   Otherwise, or if allocation fails, mark that reviewer's round `read only`.
+7. Repeat from step 1. Don't count a passing test run as a reviewer read.
 
-Keep a list of real nits left unfixed. A nit gets no further round.
+## When findings keep coming back
 
-**From round 2,** before fixing, name the cause of each issue accepted so far, round 1's included, in a sentence: what in
-the change lets the fault happen ("the undo can't tell a person's edit from its own"), not the kind of fault ("unclear
-wording"). When an issue shares its cause with one from an earlier round, patching hasn't removed it, so change the
-design instead:
+Track the cause of each accepted finding across rounds. “Undo can't tell a person's edit from its own”
+is a cause. “Another undo bug” is a label. Count distinct rounds, even when different reviewers spot it.
 
-- To find the change, ask whether the same rule is written in more than one place, whether the code infers something
-  it could be told, and whether the change does two things that could ship separately.
-- Then restructure the part the issues come from, or split the change and propose the rest as its own PR. If neither
-  fits, ask me. Ask me too before a restructure that changes behaviour beyond the change.
-- After a restructure, every reviewer reads the full range again and is told what was restructured.
+- **Second round with the same cause:** reconsider the design before patching again. Look for duplicated
+  rules or missing information. After a restructure, tell all reviewers what changed and have them read
+  the full range again.
+- **Third round with that cause:** revisit the requirement before another fix. Compare the intended outcome
+  with the failing cases and the constraints that survived the redesign. If the requirement still holds,
+  explain why and address the cause. If it looks wrong, ambiguous or incompatible with another requirement,
+  stop and show me the evidence, what you tried and the smallest change you recommend. Wait for my decision
+  before changing the requirement or publishing. The five-round limit still applies.
 
-**Stop and ask me** when a reviewer raises a declined finding a third time, or when a fifth or later round leaves
-issues. Bring each issue's cause, what you tried and what you propose, and change nothing until I answer.
+Separately, stop and ask me if a reviewer raises the same declined finding a third time.
 
 ## Final pass
 
-Only for a change in the high-risk row, or when I ask for one. Once the loop has ended:
+For high-risk changes or when I request it, use the same five-round budget. Reserve a round for
+`reviewer-final`. Give it a neutral brief with the full range and, for uncommitted fixes, an isolated
+snapshot of the agreed edits. Stop if you can't separate unrelated work. Check the working state throughout.
 
-1. Launch `reviewer-final` with the neutral brief and full range (`<base>..<tip>`). For uncommitted fixes,
-   include a snapshot of just the agreed edits against the pre-fix state, including new files. Exclude unrelated
-   work even in the same file. If you can't separate the changes, stop and report the gap.
-   Tell the reviewer to read both the range and the snapshot. Check that the working state stays unchanged
-   during the read. Keep later fixes uncommitted too and send updated snapshots for re-review.
-   After its independent read, ask the same reviewer to check declined findings and their reasons. Treat both responses as one
-   round. An issue in either response needs a decision before the round can count as clean.
-2. In review-only mode, challenge and report the findings, clear your scratch and stop. Otherwise handle its answer as a round: challenge, fix, clear the scratch, targeted checks, authorized commits.
-3. Send those fixes as a round to the area reviewers whose area they touch, and to the same `reviewer-final`
-   (a message to its id), never a second `reviewer-final`.
-4. The pass ends when the final reviewer's latest round has no unresolved issue. The stops above still apply.
+After its independent read, ask that same reviewer to check declined findings and their reasons. Both
+responses count as one round. The final reviewer reports issues only. Apply the same challenge, scratch
+cleanup and stopping rules. In review-only mode, report and stop. In fix mode, send any fixes back to the
+same final reviewer and affected area reviewers together until all are clean. Never launch a second final reviewer.
 
 ## After the loop
 
-1. **Account for what nobody read.** List what changed after a reviewer last read it, such as the last round's fixes or
-   a fix for a failed check. Shipped code, other than a nit's fix, goes to the reviewer whose area it's in, as a round
-   that can reopen the loop. Report anything else on the list.
-2. If you made fixup commits, [fold them](references/git.md#fold-fixups).
-3. [Publish](references/git.md#publish) only when requested.
-4. **Check CI if available.** Report failures and gaps. Only fix, commit or push again if my request covers those steps.
-   Send any fixes to the affected reviewers for another round, and apply the same Git preferences.
-5. **Merge only when I say so.**
+1. Check for changes since the last read. Return any unreviewed changes to affected reviewers within the
+   round limit. Recheck the target and range before publication. If the target or merge base changed,
+   review the newly resolved range before proceeding.
+2. [Fold fixups](references/git.md#fold-fixups) only after a clean review. Verify the resulting tree matches
+   the reviewed one. This history-only change doesn't need another round.
+3. [Publish](references/git.md#publish) only as requested. In fix mode, stop if any confirmed finding remains.
+   If the review depends on uncommitted fixes, list what the push would omit and stop. Before opening or
+   marking a PR ready, verify its remote source branch points to the reviewed tip or its verified folded
+   replacement. If it differs and a push isn't authorized, stop and ask. Never mark an older revision ready.
+4. Check CI if available. Report failures and gaps. Review any authorized CI fixes before pushing again
+   within the same round limit. Apply the same Git preferences.
+5. Merge only when I say so.
 
 ## What to give me
 
@@ -127,4 +132,3 @@ Only for a change in the high-risk row, or when I ask for one. Once the loop has
   whether the folded tree matched, and the PR link if available.
 - The nits left open, any reviewer that broke its limits (tool, command, result), any change no reviewer read, and
   anything not verified, such as code for one operating system that nobody ran there.
-- If the loop ended on fixes that changed no shipped code, say so and give the round.
