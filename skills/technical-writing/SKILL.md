@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: "Write or review developer docs, READMEs, RFCs, PR descriptions and commit messages for people. Use agent-writing for instructions an agent will follow."
+description: "Use before writing, editing or reviewing documentation for people, even a short section. This includes README examples, how-to guides, RFCs, PR descriptions and commit messages. For instructions an agent will follow use pro:agent-writing."
 ---
 
 # Technical writing
