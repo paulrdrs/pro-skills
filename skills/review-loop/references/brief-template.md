@@ -36,7 +36,8 @@ scratch test ONLY under `<allocated proof directory>/` and run only that file:
 - <the targeted test command, e.g. `bun test <allocated proof directory>/x.test.ts`>
 - <environment setup the tests need>
 
-Never run the whole test suite, a whole-project typecheck or a build. Don't edit any other file, don't run
+As a reviewer, leave full test runs, project-wide typechecks and builds to the agent running the review.
+Don't edit any other file, don't run
 state-changing git commands (commit, checkout, switch, restore, reset, stash, rebase, merge, pull, worktree), don't
 install packages, no network.
 

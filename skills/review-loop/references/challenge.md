@@ -22,7 +22,8 @@ question dropped it.
 
 ## Verify a mutation
 
-Only the coordinator in review-loop fix mode may do this. Name the behaviour under test and the assertion
+Only the agent running the review may do this, and only in review-loop fix mode.
+Name the behaviour under test and the assertion
 that should catch its loss. Run the relevant tests first and confirm they execute and pass.
 
 Make the smallest reversible change that removes just that behaviour. Preserve pre-existing edits. Run the same
