@@ -160,8 +160,12 @@ All three clients read the global Git setting [`pro.reviewFixups`](skills/setup/
 locally doesn't publish it. Peer review uses your GitHub connection and posts only with your approval.
 Running someone else’s PR code requires isolation or your explicit approval.
 
-The [guard](hooks/guard.ts) checks Git commands and reviewer activity. It can miss commands, and tests can
-write files or access the network. Use a disposable environment for untrusted code.
+Claude Code and Copilot reviewers request only local file and shell tools. Codex reviewers disable
+apps and plugins. They still inherit the parent’s shell sandbox and separately configured MCP servers.
+When active, the [guard](hooks/guard.ts) blocks recognized MCP and delegation calls from identified
+reviewers. Don’t rely on a plugin hook running in a Codex reviewer with plugins disabled.
+For untrusted code, use a disposable environment without credentials or connected services.
+Even a test can write files or use the network.
 
 ## Update
 

@@ -125,6 +125,13 @@ export function toToml(agent: Agent, choice: Choice): string {
     `description = ${quote(codexNames(agent.description))}`,
     `model = ${quote(choice.model)}`,
     `model_reasoning_effort = ${quote(choice.effort)}`,
+    // Keep connected apps, plugins, personal context and permission requests out of the
+    // review. The shell sandbox alone cannot restrict these capabilities.
+    "features.apps = false",
+    "features.plugins = false",
+    "features.memories = false",
+    "features.request_permissions_tool = false",
+    "skills.include_instructions = false",
     `developer_instructions = '''\n${body}\n'''`,
     ""
   ].join("\n")

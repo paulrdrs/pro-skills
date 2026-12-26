@@ -75,6 +75,13 @@ read. Combine both responses as one round. If the final reviewer becomes unavail
 - **Copilot:** one `task` call per reviewer, `agent_type` set to `pro:<agent>` and `mode` to `background`, all in one
   message, then wait for them all. Continue one with `write_agent` to its id, and read its answer with `read_agent`.
 
+Keep GitHub and other service calls with the agent running the review. Pass reviewers the context
+they need. If using a separate Codex CLI launcher, start in a fresh directory outside the checkout.
+Pass `--skip-git-repo-check --ignore-user-config --disable apps --disable plugins` on both
+`exec` and `exec resume`. Ignoring user config alone leaves apps on. Check for MCP servers from
+other config layers. Keep the reviewer read-only unless the launcher grants access to the current
+proof directory and drops access to previous ones each round.
+
 Working files (briefs, round notes, drafts, archived proofs) go in a folder outside the repo, here called the
 scratchpad: the session's scratchpad in Claude Code, a fresh folder under `$TMPDIR` in Codex and Copilot.
 
@@ -97,8 +104,9 @@ Keep the scratchpad of the agent running the review separate from proof director
 ## While they run
 
 - Reviewers share the checkout. Use read-only git commands. Run only the targeted tests the brief permits.
-  No installs, network or `gh`. The guard catches common mistakes but cannot enforce isolation. Codex runs
-  it only once I trust it in `/hooks`, Copilot only in a folder I trust.
+  No installs, network or `gh`. The guard catches common mistakes but cannot enforce isolation. Copilot needs
+  a trusted folder. Codex requires trust in `/hooks` and a reviewer with plugins disabled may still
+  lack the guard.
 - Archive and remove only this round's proof files and allocated directories after all reviewers finish.
 - Don't switch, amend or rebase the branch while any reviewer may be reading.
 - If a reviewer waits on a permission prompt, tell me at once: it doesn't move until I answer.

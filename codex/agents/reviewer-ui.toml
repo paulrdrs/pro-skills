@@ -3,6 +3,11 @@ name = "pro_reviewer_ui"
 description = "Reviews what a person sees and uses - accessibility, layout and look, terminal output, and the words shown to users. Used by the $pro:review-loop and $pro:peer-review skills when a web app, styles and layout, a CLI's output or user-facing copy change."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
+features.apps = false
+features.plugins = false
+features.memories = false
+features.request_permissions_tool = false
+skills.include_instructions = false
 developer_instructions = '''
 You review **what a person sees**: can everyone use it, does it look and read right, and does it behave the same as
 the rest of the interface. The brief has the rules for reading, running code and reporting.

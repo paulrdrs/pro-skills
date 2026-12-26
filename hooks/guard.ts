@@ -1,8 +1,7 @@
-// PreToolUse guard for Claude Code, Codex and GitHub Copilot CLI: applies the git rules (git-rules.ts) to every git
-// command, and the reviewer rules (reviewer-rules.ts) to the review skills' reviewers, whose shell commands and file
-// writes it checks (Claude Code's Write and Edit, Codex's apply_patch, either of them in Copilot). It lets through what
-// it can't parse: it backs the rules up, nothing more. Exit 2 blocks the call and shows stderr to the model. Copilot
-// shows the model only the exit code, so there the guard exits 0 and denies the call in JSON, with the reason.
+// PreToolUse guard for Claude Code, Codex and GitHub Copilot CLI. Check Git commands for everyone.
+// For identified reviewers, deny MCP calls and delegation and check shell commands and file writes. Unparsed
+// commands can still get through. Exit 2 blocks the call and shows stderr to the model. Copilot
+// needs a JSON denial on stdout with exit 0 to show the reason.
 
 import { readFileSync } from "node:fs"
 
@@ -48,6 +47,24 @@ type ToolInput = {
   path?: string // Copilot's file_path
 }
 
+const RESTRICTED_TOOLS = new Set([
+  "list_mcp_resources",
+  "list_mcp_resource_templates",
+  "read_mcp_resource",
+  "spawn_agent",
+  "followup_task",
+  "send_message",
+  "send_input",
+  "write_agent",
+  "SendMessage",
+  "resume_agent",
+  "interrupt_agent",
+  "close_agent",
+  "Agent",
+  "Task",
+  "task"
+])
+
 const EDIT_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch"]
 
 // The files an edit changes: the one it names, or each one its patch touches.
@@ -70,7 +87,14 @@ export function main(): number {
       ? { input: data.tool_input }
       : (data?.tool_input ?? {})
   let reason: string | undefined
-  if (data?.tool_name === "Bash") {
+  if (
+    reviewer &&
+    data.tool_name &&
+    (data.tool_name.startsWith("mcp__") || RESTRICTED_TOOLS.has(data.tool_name))
+  ) {
+    reason =
+      "Reviewers cannot call MCP tools or delegate. Use the local checkout and brief."
+  } else if (data?.tool_name === "Bash") {
     reason = check(input.command ?? "", cwd, reviewer)
   } else if (reviewer && EDIT_TOOLS.includes(data?.tool_name ?? "")) {
     for (const target of editTargets(input)) {

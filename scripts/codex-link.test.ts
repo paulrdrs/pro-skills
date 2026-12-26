@@ -83,6 +83,14 @@ describe("reviewersDir", () => {
     assert.equal(lstatSync(out).mode & 0o077, 0)
     assert.deepEqual(readdirSync(out).sort(), readdirSync(own).sort())
     assert.match(toml(out, "reviewer-logic"), /^model = "gpt-mine"$/m)
+    assert.deepEqual(
+      toml(out, "reviewer-logic")
+        .split("\n")
+        .filter((line) => /^(features|skills)\./.test(line)),
+      toml(own, "reviewer-logic")
+        .split("\n")
+        .filter((line) => /^(features|skills)\./.test(line))
+    )
     // Past the header, an unchanged reviewer is the plugin's own.
     const body = (s: string) => s.slice(s.indexOf("\n"))
     assert.equal(
