@@ -28,22 +28,25 @@ In [this example](evals/recall), the answer fits in two lines.
 
 ## 45 seconds? I wonder [`why`](skills/why)
 
-You’re about to shorten a retry delay. Ask why it’s there. The skill traces it back through Git,
-even if someone renamed the setting.
+“Why does sync wait 45 seconds before retrying? Can we cut it to five?”
 
-In [this case](evals/why), the original commit accounts for a 30-second lock and 15 seconds of clock skew.
-A later change removed the lock. The delay stayed. Now you know what to check before you change it.
+`why` follows the setting through [Git history](evals/why), even after a rename.
+
+> Sync used to wait 30 seconds for a lock to expire, plus 15 in case the clocks disagreed.
+> We removed the lock but kept the delay. Before cutting it to five seconds, check what
+> happens when two syncs retry at once.
 
 ## One last [`review-loop`](skills/review-loop) before I push
 
-You switch helpers while adding a batch limit to payment reminders. Both tests pass.
+You limit how many payment reminders go out at once. Both tests pass. You tell the agent, “Open a PR.”
 
-“Open a PR.”
+Before it pushes, `review-loop` checks [who gets an email](evals/dropped-behaviour).
 
-> The new helper includes disputed invoices. Those customers now get reminders.
+> You reused the overdue list from the finance report. It includes disputed invoices.
+> Now you’re asking customers to pay bills they’ve already challenged.
 
-Before opening the PR, the agent runs `review-loop`. The reviewers read both helpers
-[outside the diff](evals/dropped-behaviour). Ask the agent to push a fix and it checks the new commits first.
+The agent fixes the reminder list to skip disputed invoices, adds a regression test, and gets the fix reviewed before
+opening the PR.
 
 ## My turn to [`peer-review`](skills/peer-review)
 
