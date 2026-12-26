@@ -59,26 +59,30 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
 1. **Wait for every reviewer** asked to read this round before changing anything. Then check the commit, the status
    and the reflog again. Only untracked files in this round's allocated directories may be new.
    If anything else changed, stop, discard the answers and tell me which round and reviewers were involved.
-2. **Challenge issues and nits every round** using [these checks](references/challenge.md). Record why you
-   decline a finding. If a fix would reword text I approved or change the agreed behaviour, ask me first.
+2. **Challenge each finding** using [these checks](references/challenge.md). In follow-ups, check that
+   the fixes work and look for regressions. Act on missed issues anywhere in the change, every round.
+   In round one, accept nits across the change. In round two, accept new nits only if the round-one fixes
+   introduced them. From round three, ignore new nits. A failed fix for an accepted nit still needs work.
+   Record why you decline a finding. Ask before rewording text I approved or changing agreed behaviour.
    In fix mode, [verify missing or ineffective tests](references/challenge.md#verify-a-mutation). Decline
    a coverage gap only if the intended assertion catches the regression. Report inconclusive evidence.
 3. **Clear the scratch.** Archive and remove only this round's scratch files. For review only, proceed to
    the final pass if needed, then report. In fix mode, a round is clean only when no accepted issue or nit
    remains and reviewers have checked the latest fixes. Only then proceed to the final pass or publication.
 4. **Limit the loop to five rounds**, counting the first read, follow-ups and any required final pass.
-   If round five leaves a valid finding or another read is still needed, stop before publishing and ask me
+   If an accepted finding or required read remains after round five, stop before publishing and ask me
    how to proceed. Report the remaining findings, their causes and what you tried. Never skip a required read
    or start round six on your own.
-5. **Fix each confirmed issue and nit.** Check for [recurring causes](#when-findings-keep-coming-back) first.
+5. **Fix each accepted finding.** Check for [recurring causes](#when-findings-keep-coming-back) first.
    Add regression coverage where it helps. Run targeted checks until
    they pass. [Commit fixes](references/git.md#commit-fixes) against the commits that introduced them
    when my Git settings and the repo allow it. Keep fixes separate when folding is unsafe or disabled.
    If commits are off limits, skip the Git steps. Give reviewers the isolated diff instead of a new commit.
-6. **Send another round after every fix**, including a change only to tests, docs or wording. Continue the
-   reviewers who raised the findings and those whose areas changed. A clean reviewer whose area is untouched
-   keeps that result. Tell me who sits out. Use [the round template](references/round-template.md) with the
-   diff since each reviewer's last read, all fixes and any declines with reasons. Record what each read.
+6. **Send one follow-up round for all the fixes**, even if only tests, docs or wording changed.
+   Keep fixups for different commits separate. Continue the reviewers who raised the findings and those
+   whose areas changed. Keep clean results for untouched areas and tell me who sits out.
+   Use [the round template](references/round-template.md) with the diff since each reviewer's last read,
+   all fixes and any declines with reasons. Record what each read.
    When tests are permitted, [allocate fresh proof directories](references/reviewers.md#allocate-proof-directories).
    Otherwise, or if allocation fails, mark that reviewer's round `read only`.
 7. Repeat from step 1. Don't count a passing test run as a reviewer read.

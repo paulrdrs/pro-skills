@@ -47,7 +47,7 @@ Each finding starts with `issue` or `nit`, most serious first:
 
 - An **issue** is wrong behaviour, a security or data fault, a broken documented rule, or behaviour no test would
   catch losing.
-- Anything else is a **nit**: wording, naming, style, a simplification. Area reviewers report nits every round.
+- Anything else is a **nit**: wording, naming, style, a simplification.
 - Unsure which? Call it an issue and say why.
 
 For each: `file:line`, the commit it belongs to, what is wrong, a concrete case (inputs or steps and the wrong result
@@ -56,6 +56,8 @@ test that proves it if you wrote one. An issue without a concrete case is left o
 
 If you find nothing real, answer "No findings", then list what you checked.
 
-On a later round, check the fixes first and then the range you're given.
+On a later round, check the fixes and their effects. Flag missed issues anywhere in your area.
+Report new nits in round one and, in round two, only those introduced by round-one fixes. From round three,
+verify earlier fixes and report issues only. The final reviewer always reports issues only.
 If the round permits tests, rerun existing tests in place and recreate scratch proofs in the new
 directory before rerunning them.
