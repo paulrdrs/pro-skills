@@ -2,9 +2,9 @@
 name: reviewer-final
 description: Reviews the whole change independently across behaviour, tests, wiring and security. Issues only. Used by the pro:review-loop and pro:peer-review skills for high-risk changes, at most one per review.
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
-model: claude-opus-5.5
-reasoning-effort: high
-reasoningEffort: high
+model: gpt-6.2-sol
+reasoning-effort: medium
+reasoningEffort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

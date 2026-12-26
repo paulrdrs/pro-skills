@@ -58,10 +58,10 @@ describe("withClaudeChoice", () => {
 })
 
 describe("toToml", () => {
-  const toml = toToml(parseAgent(MD), { model: "gpt-6.1-sol", effort: "high" })
+  const toml = toToml(parseAgent(MD), { model: "gpt-6.2-sol", effort: "high" })
   test("names the agent and takes the Codex choice", () => {
     assert.match(toml, /^name = "pro_reviewer_logic"$/m)
-    assert.match(toml, /^model = "gpt-6\.1-sol"$/m)
+    assert.match(toml, /^model = "gpt-6\.2-sol"$/m)
     assert.match(toml, /^model_reasoning_effort = "high"$/m)
   })
   test("rewrites Claude Code's agent and skill names to Codex's", () => {

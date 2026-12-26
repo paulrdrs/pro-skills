@@ -1,7 +1,7 @@
 ---
 name: reviewer-docs
 description: Reviews how a change is wired in and written up - registration, config, generated files, docs and comments matching the code, and the repo's own rules. Used by the pro:review-loop and pro:peer-review skills when config, docs, comments or registries change.
-model: claude-haiku-5-5
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

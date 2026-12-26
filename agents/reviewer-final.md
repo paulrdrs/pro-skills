@@ -1,8 +1,8 @@
 ---
 name: reviewer-final
 description: Reviews the whole change independently across behaviour, tests, wiring and security. Issues only. Used by the pro:review-loop and pro:peer-review skills for high-risk changes, at most one per review.
-model: claude-opus-5-5
-effort: high
+model: claude-sonnet-5-6
+effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

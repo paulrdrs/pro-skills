@@ -1,23 +1,23 @@
 {
   "claude": {
-    "reviewer-logic": { "model": "claude-sonnet-5-5", "effort": "high" },
-    "reviewer-tests": { "model": "claude-haiku-5-5", "effort": "medium" },
-    "reviewer-docs": { "model": "claude-haiku-5-5", "effort": "medium" },
-    "reviewer-ui": { "model": "claude-haiku-5-5", "effort": "medium" },
-    "reviewer-final": { "model": "claude-opus-5-5", "effort": "high" }
+    "reviewer-logic": { "model": "claude-sonnet-5-6", "effort": "medium" },
+    "reviewer-tests": { "model": "claude-sonnet-5-6", "effort": "medium" },
+    "reviewer-docs": { "model": "claude-sonnet-5-6", "effort": "medium" },
+    "reviewer-ui": { "model": "claude-sonnet-5-6", "effort": "medium" },
+    "reviewer-final": { "model": "claude-sonnet-5-6", "effort": "medium" }
   },
   "codex": {
-    "reviewer-logic": { "model": "gpt-6.3-astra", "effort": "medium" },
-    "reviewer-tests": { "model": "gpt-6.3-astra", "effort": "low" },
-    "reviewer-docs": { "model": "gpt-6.3-astra", "effort": "low" },
-    "reviewer-ui": { "model": "gpt-6.3-astra", "effort": "low" },
-    "reviewer-final": { "model": "gpt-6.3-astra", "effort": "medium" }
+    "reviewer-logic": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "reviewer-tests": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "reviewer-docs": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "reviewer-ui": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "reviewer-final": { "model": "gpt-6.2-sol", "effort": "medium" }
   },
   "copilot": {
-    "reviewer-logic": { "model": "claude-sonnet-5.5", "effort": "high" },
-    "reviewer-tests": { "model": "claude-haiku-5.5", "effort": "medium" },
-    "reviewer-docs": { "model": "claude-haiku-5.5", "effort": "medium" },
-    "reviewer-ui": { "model": "claude-haiku-5.5", "effort": "medium" },
-    "reviewer-final": { "model": "claude-opus-5.5", "effort": "high" }
+    "reviewer-logic": { "model": "gpt-6.2-sol", "effort": "medium" },
+    "reviewer-tests": { "model": "claude-sonnet-5.6", "effort": "medium" },
+    "reviewer-docs": { "model": "claude-sonnet-5.6", "effort": "medium" },
+    "reviewer-ui": { "model": "claude-sonnet-5.6", "effort": "medium" },
+    "reviewer-final": { "model": "gpt-6.2-sol", "effort": "medium" }
   }
 }

@@ -1,8 +1,8 @@
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
 name = "pro_reviewer_tests"
 description = "Reviews whether a change's tests test what their names claim, and which behaviour the change adds without a test. Used by the $pro:review-loop and $pro:peer-review skills when behaviour or test files change."
-model = "gpt-6.3-astra"
-model_reasoning_effort = "low"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = '''
 You review **tests**: does each new or changed test fail when the code it names is broken, and does each behaviour the
 change adds have a test. The brief has the rules for reading, running code and reporting.

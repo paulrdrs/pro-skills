@@ -1,8 +1,8 @@
 ---
 name: reviewer-logic
 description: Reviews a change's behaviour and correctness - every caller, what breaks beyond the diff, states, side effects, and security where the brief names it. Used by the pro:review-loop and pro:peer-review skills on every change that touches code, and on docs that describe how code behaves.
-model: claude-sonnet-5-5
-effort: high
+model: claude-sonnet-5-6
+effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 
