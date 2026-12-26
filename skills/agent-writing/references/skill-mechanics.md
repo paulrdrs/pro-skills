@@ -4,7 +4,7 @@
 
 Use automatic discovery for a request people make in ordinary language, or when another skill needs to
 invoke this one. Describe the request and outcome in the words people use. Add a boundary if two skills
-compete for the same prompt. For example, who opened the PR decides between peer-review and review-loop.
+compete for the same prompt. For example, use agent-writing for AGENTS.md and technical-writing for a README.
 
 Use explicit invocation when I choose the workflow myself, such as reflecting on a conversation.
 Describe the result in one line. Preserve an existing invocation policy when editing unrelated instructions.

@@ -1,6 +1,6 @@
 ---
 name: agent-writing
-description: "Write or review instructions for agents, including skills, AGENTS.md, CLAUDE.md and subagent briefs. Use technical-writing for docs meant for people."
+description: "Use before writing, editing or reviewing instructions an agent will follow, even a short section. This includes AGENTS.md, CLAUDE.md, SKILL.md, subagent briefs and prompts. For developer documentation use pro:technical-writing."
 ---
 
 # Agent writing
