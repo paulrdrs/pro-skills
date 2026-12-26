@@ -2,7 +2,7 @@
 name: reviewer-tests
 description: Reviews whether a change's tests test what their names claim, and which behaviour the change adds without a test. Used by the pro:review-loop and pro:peer-review skills when behaviour or test files change.
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
-model: claude-haiku-5.5
+model: claude-sonnet-5.6
 reasoning-effort: medium
 reasoningEffort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit

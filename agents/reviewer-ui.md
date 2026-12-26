@@ -1,7 +1,7 @@
 ---
 name: reviewer-ui
 description: Reviews what a person sees and uses - accessibility, layout and look, terminal output, and the words shown to users. Used by the pro:review-loop and pro:peer-review skills when a web app, styles and layout, a CLI's output or user-facing copy change.
-model: claude-haiku-5-5
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

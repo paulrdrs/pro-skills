@@ -1,8 +1,8 @@
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
 name = "pro_reviewer_docs"
 description = "Reviews how a change is wired in and written up - registration, config, generated files, docs and comments matching the code, and the repo's own rules. Used by the $pro:review-loop and $pro:peer-review skills when config, docs, comments or registries change."
-model = "gpt-6.3-astra"
-model_reasoning_effort = "low"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = '''
 You review **wiring and words**: is everything the change needs registered and configured where it should be, and do
 the docs and comments say what the code does. The brief has the rules for reading, running code and reporting.

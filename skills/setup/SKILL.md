@@ -39,7 +39,7 @@ for Copilot models. The remaining steps apply to Claude Code and Codex.
 2. **Agree on the change.** If I already said what I want, take it. Otherwise ask what to change, and offer to leave
    everything as it is. If I want no change, stop here.
    - **Claude Code** takes `haiku`, `sonnet`, `opus` or `fable`, and an effort from `low` to `max`. These names
-     follow the newest version. Only the plugin's defaults can name an exact one, such as `claude-sonnet-5-5`.
+     follow the newest version. Only the plugin's defaults can name an exact one, such as `claude-sonnet-5-6`.
    - **Codex** takes a model id. Offer the ones in `models_cache.json` in the Codex home (`$CODEX_HOME`, or
      `~/.codex`) with `"visibility": "list"`, each with its `supported_reasoning_levels`. If I name a model or
      effort that isn't there, tell me and ask before you save it.

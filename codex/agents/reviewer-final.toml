@@ -1,7 +1,7 @@
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
 name = "pro_reviewer_final"
 description = "Reviews the whole change independently across behaviour, tests, wiring and security. Issues only. Used by the $pro:review-loop and $pro:peer-review skills for high-risk changes, at most one per review."
-model = "gpt-6.3-astra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = '''
 Read the whole change fresh. Judge it on the evidence you can verify.
