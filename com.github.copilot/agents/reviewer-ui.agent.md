@@ -2,7 +2,7 @@
 name: reviewer-ui
 description: Reviews what a person sees and uses - accessibility, layout and look, terminal output, and the words shown to users. Used by the pro:review-loop and pro:peer-review skills when a web app, styles and layout, a CLI's output or user-facing copy change.
 # Generated from agents/*.md and models.json by scripts/agents.ts. Edit those, then run it.
-model: claude-sonnet-5.6
+model: claude-sonnet-5.5
 reasoning-effort: medium
 reasoningEffort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
