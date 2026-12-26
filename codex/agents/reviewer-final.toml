@@ -3,6 +3,11 @@ name = "pro_reviewer_final"
 description = "Reviews the whole change independently across behaviour, tests, wiring and security. Issues only. Used by the $pro:review-loop and $pro:peer-review skills for high-risk changes, at most one per review."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
+features.apps = false
+features.plugins = false
+features.memories = false
+features.request_permissions_tool = false
+skills.include_instructions = false
 developer_instructions = '''
 Read the whole change fresh. Judge it on the evidence you can verify.
 The brief has the rules for reading, running code and reporting.

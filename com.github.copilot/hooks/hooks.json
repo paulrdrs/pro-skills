@@ -1,9 +1,9 @@
 {
-  "description": "Blocks git commands that would open an editor and hang, staging reviewers' scratch, and reviewers changing the repo.",
+  "description": "Blocks git commands that would open an editor and hang, staging reviewers' scratch, and reviewers changing the repo, calling MCP tools or delegating.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|apply_patch",
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|apply_patch|mcp__.*|list_mcp_resources|list_mcp_resource_templates|read_mcp_resource|spawn_agent|followup_task|send_message|send_input|write_agent|SendMessage|resume_agent|interrupt_agent|close_agent|Agent|Task|task",
         "hooks": [
           {
             "type": "command",

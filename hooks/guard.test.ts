@@ -25,7 +25,26 @@ delete process.env.GIT_EDITOR
 delete process.env.GIT_SEQUENCE_EDITOR
 delete process.env.COPILOT_HOOK_DIR
 
-test("each client registers the guard for shell and edit tools", () => {
+const restricted = [
+  "mcp__example__read",
+  "list_mcp_resources",
+  "list_mcp_resource_templates",
+  "read_mcp_resource",
+  "spawn_agent",
+  "followup_task",
+  "send_message",
+  "send_input",
+  "write_agent",
+  "SendMessage",
+  "resume_agent",
+  "interrupt_agent",
+  "close_agent",
+  "Agent",
+  "Task",
+  "task"
+]
+
+test("each client registers the guard for shell, edit, MCP and delegation tools", () => {
   for (const manifest of [config, copilot]) {
     const hooks = manifest.hooks.PreToolUse.filter((entry) =>
       entry.hooks.some(
@@ -40,7 +59,8 @@ test("each client registers the guard for shell and edit tools", () => {
       "Edit",
       "MultiEdit",
       "NotebookEdit",
-      "apply_patch"
+      "apply_patch",
+      ...restricted
     ]) {
       assert.ok(
         hooks.some(({ matcher }) => new RegExp(`^(?:${matcher})$`).test(tool)),
@@ -98,6 +118,28 @@ describe("hook process", () => {
       tool_input: { command },
       ...extra
     })
+
+  for (const tool_name of restricted) {
+    test(`denies ${tool_name} only for reviewers`, () => {
+      const call = (agent_type?: string) =>
+        JSON.stringify({ tool_name, agent_type })
+      for (const agent of ["pro:reviewer-tests", "pro_reviewer_final"]) {
+        const result = run(call(agent))
+        assert.equal(result.status, 2)
+        assert.match(result.stderr, /pro guard: Reviewers/)
+      }
+      const copilot = run(call("pro:reviewer-logic"), {
+        COPILOT_HOOK_DIR: HERE
+      })
+      assert.equal(copilot.status, 0)
+      assert.equal(JSON.parse(copilot.stdout).permissionDecision, "deny")
+      for (const agent of [undefined, "default"]) {
+        const result = run(call(agent))
+        assert.equal(result.status, 0)
+        assert.equal(result.stdout, "")
+      }
+    })
+  }
 
   test("blocks with exit 2 and a message", () => {
     const r = run(bash("git commit --amend"))

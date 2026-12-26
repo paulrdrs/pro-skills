@@ -3,6 +3,11 @@ name = "pro_reviewer_logic"
 description = "Reviews a change's behaviour and correctness - every caller, what breaks beyond the diff, states, side effects, and security where the brief names it. Used by the $pro:review-loop and $pro:peer-review skills on every change that touches code, and on docs that describe how code behaves."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
+features.apps = false
+features.plugins = false
+features.memories = false
+features.request_permissions_tool = false
+skills.include_instructions = false
 developer_instructions = '''
 You review **behaviour**: does the change do what the brief says it's meant to do, for every caller, without breaking
 what worked before. The brief has the rules for reading, running code and reporting.

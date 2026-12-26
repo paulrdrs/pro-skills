@@ -1,7 +1,13 @@
 // Run: bun run test (or bun test scripts/)
 import { afterEach, describe, test } from "bun:test"
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -100,6 +106,38 @@ describe("models.json", () => {
     const agents = Object.keys(models.claude).sort()
     assert.deepEqual(Object.keys(models.codex).sort(), agents)
     assert.deepEqual(Object.keys(models.copilot).sort(), agents)
+  })
+  test("every shipped reviewer restricts connected tools", () => {
+    const read = (file: string) =>
+      readFileSync(join(import.meta.dir, "..", file), "utf8")
+    for (const name of Object.keys(readModels().claude)) {
+      for (const file of [
+        `agents/${name}.md`,
+        `com.github.copilot/agents/${name}.agent.md`
+      ]) {
+        const header = read(file).split("---\n")[1]
+        assert.deepEqual(
+          header.match(/^tools:.*$/gm),
+          ["tools: Read, Grep, Glob, Bash, Write, Edit"],
+          file
+        )
+      }
+      const agent = Bun.TOML.parse(read(`codex/agents/${name}.toml`)) as Record<
+        string,
+        unknown
+      >
+      assert.deepEqual(
+        agent.features,
+        {
+          apps: false,
+          plugins: false,
+          memories: false,
+          request_permissions_tool: false
+        },
+        name
+      )
+      assert.deepEqual(agent.skills, { include_instructions: false }, name)
+    }
   })
   test("the agents of every harness match it (run bun run agents)", () =>
     assert.deepEqual(stale(), []))
