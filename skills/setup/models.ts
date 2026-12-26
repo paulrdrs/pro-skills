@@ -115,6 +115,10 @@ export function readPersonal(path = personalPath()): Personal {
   return data as Personal
 }
 
+export function fusion(harness: Harness, model?: string) {
+  return harness === "copilot" && (model === "fusion" || model === "auto")
+}
+
 // The defaults for `harness` with the user's changes on top. A reviewer the plugin no longer has is left out.
 export function merge(
   defaults: Models,
@@ -122,10 +126,13 @@ export function merge(
   harness: Harness
 ): Record<string, Choice> {
   return Object.fromEntries(
-    Object.entries(defaults[harness]).map(([name, choice]) => [
-      name,
-      { ...choice, ...personal[harness]?.[name] }
-    ])
+    Object.entries(defaults[harness]).map(([name, choice]) => {
+      const effective = { ...choice, ...personal[harness]?.[name] }
+      if (fusion(harness, effective.model)) {
+        effective.effort = "automatic"
+      }
+      return [name, effective]
+    })
   )
 }
 
@@ -150,7 +157,7 @@ export function show(
       const own = personal[harness]?.[name]
       const mark = (key: keyof Choice) =>
         `${key}=${choice[key]}${own?.[key] ? " (yours)" : ""}`
-      return `${name}: ${mark("model")}, ${mark("effort")}`
+      return `${name}: ${mark("model")}, ${fusion(harness, choice.model) ? "effort=automatic" : mark("effort")}`
     })
     .join("\n")
 }
@@ -184,6 +191,9 @@ export function set(
   const list: List = { ...personal[harness] }
   for (const reviewer of reviewers(defaults, harness, name)) {
     list[reviewer] = { ...list[reviewer], ...choice }
+    if (choice.effort && fusion(harness, list[reviewer].model)) {
+      throw new Error("Copilot Fusion manages effort automatically")
+    }
   }
   return { ...personal, [harness]: list }
 }

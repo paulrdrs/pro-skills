@@ -38,6 +38,8 @@ A route applies across all clients. It uses the chosen CLI's own sign-in, model 
    - `run models set <cli> <reviewer|all> [--model <id>] [--effort <effort>]` changes that CLI's choices.
      Claude accepts exact `claude-` IDs and aliases like `sonnet`. For Codex, check visible models and
      supported reasoning levels in `$CODEX_HOME/models_cache.json` (default `~/.codex`).
+     For Copilot Fusion, use `--model fusion` alone. Copilot controls the tier and can choose
+     different models across reads. Saved effort applies again when you return to a fixed model.
      Confirm unfamiliar choices with me before saving.
    - `run models reset <cli> [<reviewer>]` clears that CLI's overrides for one reviewer or all. Routes stay in place.
 3. Check `run reviewer show <client>` again. Report reviewer, CLI, model, effort and my overrides.

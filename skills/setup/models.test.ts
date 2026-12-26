@@ -116,6 +116,18 @@ describe("main", () => {
     assert.doesNotMatch(run("reset", "claude"), /yours/)
     assert.deepEqual(Object.keys(saved()), ["codex"])
   })
+  test("Fusion suspends fixed effort and refuses explicit effort changes", () => {
+    run("set", "copilot", "all", "--effort", "low")
+    assert.match(
+      run("set", "copilot", "all", "--model", "fusion"),
+      /effort=automatic/
+    )
+    assert.throws(
+      () => run("set", "copilot", "all", "--effort", "medium"),
+      /automatically/
+    )
+    assert.match(run("set", "copilot", "all", "--model", "fixed"), /effort=low/)
+  })
   test("routes independently of model settings", () => {
     run("set", "claude", "all", "--model", "claude-example")
     run("route", "all", "claude")

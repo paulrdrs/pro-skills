@@ -145,7 +145,8 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 **Models.** Run `/pro:setup` or `$pro:setup` to change the [defaults](models.json). Your choices survive
 updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/models.json` if set.
 Each reviewer starts a separate session in your current client's CLI. You can mix CLIs with `setup`.
-Each one needs its own sign-in and uses that account's allowance. Resumes keep the same CLI, model and effort.
+Each one needs its own sign-in and uses that account's allowance. Resumes keep the same settings.
+Ask `setup` for Copilot Fusion if you want Copilot to choose the model on each turn. Fusion manages effort itself.
 
 **Fixes.** When preparing or updating your PR, the agent sends each round’s fixes back for review together.
 Round one covers issues and nits. Round two accepts new nits only if the first round’s fixes introduced them.
