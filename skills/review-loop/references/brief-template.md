@@ -55,4 +55,5 @@ test that proves it if you wrote one. An issue without a concrete case is left o
 
 If you find nothing real, answer "No findings", then list what you checked.
 
-On a later round, check the fixes first (re-run your earlier proofs against them), then the range you're given.
+On a later round, check the fixes first and then the range you're given.
+If the round permits tests, recreate and rerun earlier proofs in the new directory.

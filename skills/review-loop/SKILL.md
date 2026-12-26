@@ -64,10 +64,12 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
    Complete any required final pass, then report and stop. Leave the fixes unstaged.
 4. **Run the targeted checks** for what the fixes touched, until they pass with no further changes.
 5. **If commits are authorized,** follow [Commit fixes](references/git.md#commit-fixes).
-6. **Send the next round** from `references/round-template.md` to each continuing reviewer: the diff from the tip it
-   last read to the new tip, the fixes (theirs and other reviewers'), and the declines with reasons. Record the tip
-   each reviewer reads. A reviewer whose answer was clean and whose area no fix touched keeps that answer and sits the
-   round out; tell me.
+6. **Send the next round** from `references/round-template.md` to each continuing reviewer. If tests are permitted,
+   [allocate a fresh proof directory](references/reviewers.md#allocate-proof-directories) for each. If tests are
+   off limits or allocation fails, mark the round `read only` for that reviewer. The round file has the diff
+   from the tip it last read to the new tip, the fixes (theirs and other reviewers'), and the declines with reasons.
+   Record the tip each reviewer reads. A reviewer whose answer was clean and whose area no fix touched keeps that
+   answer and sits the round out; tell me.
 7. **Repeat until the loop ends:**
    - It ends when no reviewer's latest answer has an issue. An answer with only nits counts as clean.
    - From round 2, it also ends when the round's accepted issues were fixed without touching shipped code (the
