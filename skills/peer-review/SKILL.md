@@ -62,9 +62,10 @@ template:
   bring it to triage with the evidence.
 - Only the agent running the review accesses GitHub. Include the relevant PR context in the brief.
 - Never put my conclusions in it, nor the author's summary as fact: they judge the code.
-- For static review, replace "Running code" with "Read only. No installs, execution of PR code, or scratch tests."
+- For static review, replace "Running code" with "Read only. No installs, writes, tests or execution of PR code."
   Replace checkout and HEAD references with the pinned revisions or scratchpad paths. Use the base revision’s
-  instructions. Otherwise list the permitted commands and where to run them.
+  instructions. Otherwise give the permitted test commands and where to run them. Reviewers
+  may choose test files only where the authorization allows it.
   Only allocate scratch space for permitted tests.
 
 ## 3. Reviewers

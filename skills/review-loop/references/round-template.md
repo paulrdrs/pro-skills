@@ -3,8 +3,9 @@
 The branch is now at `<new tip>` (base still `<base>`). Read `git diff <tip you last read>..<new tip>`.
 
 This round: `<absolute proof directory or read only>`. This replaces the previous assignment.
-Use this directory for all scratch files and logs. Substitute it in the brief's targeted test command.
-If `read only`, write nothing and run no tests. All other rules from the brief still apply.
+Use this directory for all scratch files and logs. Update only scratch paths in test commands.
+If tests are permitted, run existing tests in place. If `read only`, write nothing and run no tests.
+All other rules from the brief still apply.
 
 ## What changed
 

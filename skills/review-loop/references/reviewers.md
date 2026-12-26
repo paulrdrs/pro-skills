@@ -82,10 +82,11 @@ or a real directory. Refuse symlinks. For example, for the logic reviewer run
 Use the reviewer's area (`logic`, `tests`, `ui`, `docs`, or `final`) and exactly eight Xs, which `mktemp` replaces
 with letters and digits. Never make up the name, such as `logic-round2`: the guard blocks writes to it.
 Put the absolute path in that reviewer's brief or round file. If allocation fails, keep the review static and
-report what couldn't be tested.
+report what couldn't be tested. For static reviews, replace the brief's “Running code” section with
+“Read only. No tests or writes.”
 
 The guard checks the directory name, area and symlinks. It cannot identify which session created a directory.
-Use only the current assignment (the brief in round 1, the round file after that) for tests and logs.
+Use only the current assignment (the brief in round 1, the round file after that) for scratch files and logs.
 Keep the scratchpad of the agent running the review separate from proof directories.
 
 ## While they run
@@ -101,7 +102,10 @@ Keep the scratchpad of the agent running the review separate from proof director
 
 ## Runs are targeted
 
-Reviewer subagents run only the proof tests their briefs permit.
+When tests are allowed, give reviewers the targeted runner syntax and any limits. Let them choose
+relevant existing unit tests within those limits. Reserve scratch tests for cases the existing tests miss.
+A command allowlist still applies. Read-only reviewers run no tests.
+
 The agent running the review starts with targeted checks and follows the repo's required checks.
 It can run the full suite locally when needed and authorized. Before relying on CI, verify what it covers.
 Report anything left unverified.
