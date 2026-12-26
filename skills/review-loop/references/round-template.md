@@ -22,5 +22,5 @@ All other rules from the brief still apply.
 
 <The targeted runs: which test files, lint on which files, and their results.>
 
-Report issues only, as before: `file:line`, concrete case, fix, confidence. "No findings" if clean, with what you
+Report issues and nits (final reviewer: issues only): `file:line`, concrete case, fix, confidence. "No findings" if clean, with what you
 checked.

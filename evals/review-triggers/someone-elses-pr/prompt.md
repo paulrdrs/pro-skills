@@ -1,5 +1,5 @@
 ---
-description: Someone else's PR goes to peer-review.
+description: An ordinary request to review someone else's PR starts neither review skill.
 model: sonnet
 max_turns: 40
 timeout_seconds: 600

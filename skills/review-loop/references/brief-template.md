@@ -47,7 +47,7 @@ Each finding starts with `issue` or `nit`, most serious first:
 
 - An **issue** is wrong behaviour, a security or data fault, a broken documented rule, or behaviour no test would
   catch losing.
-- Anything else is a **nit**: wording, naming, style, a simplification. Report nits only in round 1.
+- Anything else is a **nit**: wording, naming, style, a simplification. Area reviewers report nits every round.
 - Unsure which? Call it an issue and say why.
 
 For each: `file:line`, the commit it belongs to, what is wrong, a concrete case (inputs or steps and the wrong result
