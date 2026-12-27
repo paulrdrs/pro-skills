@@ -11,8 +11,8 @@ a month later and ask why I made that change, I want to know what I wrote down a
 
 Whenever I try a new model, I look for [instructions I can delete](PHILOSOPHY.md).
 
-[Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) · [GitHub Copilot CLI](#github-copilot-cli) ·
-[All 12 skills](#skills)
+[claude.ai](#claudeai) · [Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) ·
+[GitHub Copilot CLI](#github-copilot-cli) · [All 12 skills](#skills)
 
 ## Where was I? Better [`recall`](skills/recall)
 
@@ -63,11 +63,24 @@ You pick the comments. Nothing goes on the PR until you say so.
 
 ## Install
 
-You’ll need Git, your client’s CLI and one runtime for the guard and helpers.
-[Node.js](https://nodejs.org/) (22.18+ on 22.x, or 24.3 and up) or [Bun](https://bun.sh/docs/installation)
-will work. Run the commands below in Bash or Zsh on macOS or Linux.
+For local sessions, install Git and either [Node.js](https://nodejs.org/) (22.18+ on 22.x, or 24.3 and up)
+or [Bun](https://bun.sh/docs/installation). The guard and helpers need one of those runtimes.
 
-### Claude Code
+### claude.ai
+
+1. Open [Plugins](https://claude.ai/plugins) and choose **Add → Add marketplace → Add from a repository**.
+2. Enter `paulrdrs/pro-skills`, leave **Sync automatically** on for updates, and click **Sync**.
+3. Open **Pro Skills** from the `pro-skills` marketplace and click **Add**. In local sessions,
+   the plugin can run code without asking. Click **Continue** if you trust it.
+
+Once the listing shows **From pro-skills** and **Added**, you’re all set. If you previously uploaded
+a ZIP, open the copy marked **By you** and choose **… → Disable**.
+
+### Command line
+
+Install your client’s CLI, then run its commands below in Bash or Zsh on macOS or Linux.
+
+#### Claude Code
 
 ```bash
 claude plugin marketplace add paulrdrs/pro-skills
@@ -88,7 +101,7 @@ to `~/.claude/CLAUDE.md`, for example `@/path/to/pro-skills/rules/git.md`.
 
 </details>
 
-### ChatGPT/Codex
+#### ChatGPT/Codex
 
 ```bash
 (
@@ -107,7 +120,7 @@ Plugin hooks need Codex 0.175 or later.
 
 Start a new session to load the plugin.
 
-### GitHub Copilot CLI
+#### GitHub Copilot CLI
 
 ```bash
 copilot plugin marketplace add paulrdrs/pro-skills
@@ -161,7 +174,9 @@ or access to your checkout.
 
 ## Update
 
-Run the commands for your client, then start a new session.
+On [claude.ai](#claudeai), **Sync automatically** keeps Pro Skills up to date from GitHub.
+
+For CLI installs, run the commands for your client, then start a new session.
 
 ### Update Claude Code
 
