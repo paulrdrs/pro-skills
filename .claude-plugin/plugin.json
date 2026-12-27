@@ -1,5 +1,6 @@
 {
   "name": "pro",
+  "displayName": "Pro Skills",
   "version": "0.9.0",
   "description": "Project skills for code review, Git history and technical writing.",
   "author": {
