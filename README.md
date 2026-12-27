@@ -138,7 +138,7 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 | [reflect](skills/reflect) | Get perspectives you missed in the conversation. |
 | [distill](skills/distill) | Turn repeated corrections into a proposed skill edit and a regression case. |
 | [figure-it-out](skills/figure-it-out) | Get a plan for a tricky task, then approve it and see what worked. |
-| [setup](skills/setup) | Choose reviewer models, effort and how to commit review fixes. |
+| [setup](skills/setup) | Choose reviewer permissions, models, effort and how to commit review fixes. |
 
 ## Review settings
 
@@ -147,6 +147,21 @@ updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/m
 Each reviewer starts a separate session in your current client's CLI. You can mix CLIs with `setup`.
 Each one needs its own sign-in and uses that account's allowance. Resumes keep the same settings.
 Ask `setup` for Copilot Fusion if you want Copilot to choose the model on each turn. Fusion manages effort itself.
+
+**Reviewer permissions are off by default.** Ask `setup` to enable, inspect, repair or remove automatic
+approval in each client. Reviewers can send code to a model, use account credits and run targeted tests.
+Only enable this for work you trust. Your choice applies across projects.
+
+The plugin checks reviewer lookups, starts and resumes through Claude Code and Copilot’s `PreToolUse`
+hooks and Codex’s `PermissionRequest` hook. In Codex, review the hook in `/hooks` before trusting it.
+It can approve running the launcher outside the parent sandbox. If an update moves the plugin,
+ask [setup](skills/setup/SKILL.md#reviewer-permissions) to repair the saved path. Other commands
+keep their usual permission checks. Starts and resumes need Git in `/usr/bin` or `/bin` to confirm
+the checkout root.
+
+Use resolved paths (`pwd -P`) for the checkout, brief and proof directory. Create proof directories
+under `umask 077`. Symlinks, hard-linked briefs, group- or world-writable directories without the
+sticky bit and macOS directory ACL grants fall back to ordinary approval. Keep shared directory permissions intact.
 
 **Fixes.** When preparing or updating your PR, the agent sends each round’s fixes back for review together.
 Round one covers issues and nits. Round two accepts new nits only if the first round’s fixes introduced them.

@@ -1,5 +1,5 @@
 {
-  "description": "Blocks git commands that would open an editor and hang, staging reviewers' scratch, and reviewers changing the repo, calling MCP tools or delegating.",
+  "description": "Checks Git and reviewer actions. In Claude Code and Copilot, approves matching reviewer commands after opt-in.",
   "hooks": {
     "PreToolUse": [
       {

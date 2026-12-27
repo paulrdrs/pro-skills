@@ -31,7 +31,17 @@ describe("the plugin manifests", () => {
   })
   test("point Codex at the hooks file", () => {
     const hooks = codex.extensions?.["com.openai"]?.hooks
-    assert.equal(hooks, "./hooks/hooks.json")
+    assert.equal(hooks, "./hooks/codex.json")
+    const registry = read(hooks).hooks
+    assert.deepEqual(
+      registry.PreToolUse,
+      read("hooks/hooks.json").hooks.PreToolUse
+    )
+    assert.equal(registry.PermissionRequest[0].matcher, "Bash")
+    assert.match(
+      registry.PermissionRequest[0].hooks[0].command,
+      /run\.sh" permission-request$/
+    )
     assert.ok(existsSync(join(ROOT, hooks)))
   })
   test("give Copilot the same hooks, in the folder it reads", () =>
