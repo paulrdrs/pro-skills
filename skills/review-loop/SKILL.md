@@ -16,10 +16,13 @@ own read adds to theirs and never replaces it. If you can't launch one, stop and
 - **Preparing or updating my PR** defaults to fix mode. Challenge findings, fix confirmed issues and nits
   within scope, commit the fixes and have reviewers check them again. This includes opening a PR, marking it
   ready and pushing changes to its branch. Don't wait for a separate request to fix or re-review.
-- **A standalone review** is read-only unless I ask for fixes. Review the committed range, flag uncommitted
+- **A standalone review** defaults to read-only. Review the committed range, flag uncommitted
   changes separately and report after one round and any required final pass. No edits or mutation checks.
+- **“Review my branch and fix issues”** allows edits. Leave standalone fixes unstaged unless I explicitly
+  ask you to commit them. This applies during prep and every round.
 - **My explicit limits win.** Leave unrelated edits alone. If I ask for fixes without commits, leave them
   unstaged and review the isolated working diff. If I forbid fixes, report findings without changing the branch.
+  During prep and every round, ask before rewording text I approved or changing agreed behaviour.
 - **Publication is separate.** Preparing a PR locally doesn't authorize a push. Open, update, mark ready
   or push only as requested. Never publish unresolved findings as a clean review.
 
@@ -32,7 +35,7 @@ Use the bundled reviewer launcher by default for every read. Follow my explicit 
 The shared review core is in `references/`: `reviewers.md` (picking and running reviewers, targeted runs),
 `brief-template.md`, `round-template.md` and `challenge.md`.
 
-## Before the first round
+## Review prep
 
 1. If authorized, commit the change on its own branch following the repo’s commit rules.
 2. Run the targeted checks for what the change touches: the test files for the changed modules, and lint and format
@@ -45,14 +48,22 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
    Reuse clean results only for the same target, merge base and tip. Check that they cover every reviewer
    and pass required now. Run any missing reads, including a newly requested final pass. Review the full
    range again after a retarget or new work outside this loop. Don't restart the loop for its own push.
-4. Pick the reviewers as `references/reviewers.md` says. For a change in the high-risk row, `reviewer-final` comes
+4. Before round one, read the whole diff yourself against my request. What did you miss? What changed
+   that I didn't ask for? Check the cases the tests leave out. In fix mode, correct confirmed problems
+   within scope and rerun affected checks. [Commit fixes](references/git.md#commit-fixes) when authorized
+   and refresh the range. For any uncommitted fixes,
+   leave them unstaged and include their isolated diff alongside the committed range when choosing
+   reviewers and in every brief. Stop if you can't separate unrelated edits. In a read-only review,
+   stick to the committed range and save findings for the report. Keep your conclusions out of the brief.
+   Do this once per loop. Prep uses none of the five rounds. Even a clean prep needs independent review.
+5. Pick the reviewers as `references/reviewers.md` says. For a change in the high-risk row, `reviewer-final` comes
    after the rounds (below), not in round 1.
-5. Write the brief from `references/brief-template.md`, in the scratchpad (`references/reviewers.md`). Follow its proof
+6. Write the brief from `references/brief-template.md`, in the scratchpad (`references/reviewers.md`). Follow its proof
    directory instructions for each reviewer and round. State what the change is meant to do. Leave out why
    I think the code is right and how I designed it. A reviewer who reads my reasoning tends to agree with it.
    After the first read, explain declines so the reviewer can judge them. For a change people see, save
    screenshots of it in the scratchpad and list their paths.
-6. Record `git rev-parse HEAD` and the top entry of `git reflog`, check `git status --porcelain --untracked-files=all`
+7. Record `git rev-parse HEAD` and the top entry of `git reflog`, check `git status --porcelain --untracked-files=all`
    for a baseline, then launch the reviewers. Preserve any pre-existing edits and tell reviewers to read the tip via git.
 
 ## Each round
@@ -64,7 +75,7 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
    the fixes work and look for regressions. Act on missed issues anywhere in the change, every round.
    In round one, accept nits across the change. In round two, accept new nits only if the round-one fixes
    introduced them. From round three, ignore new nits. A failed fix for an accepted nit still needs work.
-   Record why you decline a finding. Ask before rewording text I approved or changing agreed behaviour.
+   Record why you decline a finding.
    In fix mode, [verify missing or ineffective tests](references/challenge.md#verify-a-mutation). Decline
    a coverage gap only if the intended assertion catches the regression. Report inconclusive evidence.
 3. **Clear the scratch.** Archive and remove only this round's scratch files. For review only, proceed to

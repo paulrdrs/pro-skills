@@ -11,6 +11,10 @@
 
 ## Who reviews my change?
 
+[Review prep](skills/review-loop/SKILL.md#review-prep) comes first. The agent reads the whole diff
+against your request and fixes confirmed problems within scope if you’ve allowed edits.
+All five rounds are still available for independent review.
+
 The agent picks reviewers based on [what changed](skills/review-loop/references/reviewers.md#how-many).
 A README change that describes code can get a single logic reviewer. For a sign-in change,
 `review-loop` starts with a logic reviewer and two specialists. A fresh reviewer reads the whole
