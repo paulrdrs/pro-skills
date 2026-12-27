@@ -21,6 +21,9 @@ describe("the plugin manifests", () => {
   test("name the plugin and its version alike", () => {
     assert.equal(codex.name, "pro")
     assert.equal(claude.name, codex.name)
+    assert.equal(claude.displayName, "Pro Skills")
+    const { displayName = claude.displayName } = marketplaces[0].plugins[0]
+    assert.equal(displayName, "Pro Skills")
     assert.equal(claude.version, codex.version)
     for (const marketplace of marketplaces) {
       assert.deepEqual(
