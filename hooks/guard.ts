@@ -2,9 +2,11 @@
 // For identified reviewers, deny MCP calls and delegation and check shell commands and file writes. Unparsed
 // commands can still get through. Exit 2 blocks the call and shows stderr to the model. Copilot
 // needs a JSON denial on stdout with exit 0 to show the reason.
+// With opt-in, approve validated parent commands in Claude Code and Copilot.
 
 import { readFileSync } from "node:fs"
 
+import { decision } from "../skills/setup/permissions.ts"
 import { gitBlocks } from "./git-rules.ts"
 import {
   patchTargets,
@@ -102,6 +104,15 @@ export function main(): number {
     }
   }
   if (!reason) {
+    if (data?.tool_name === "Bash" && !reviewer) {
+      const allow = decision(
+        data,
+        process.env.COPILOT_HOOK_DIR ? "copilot" : "claude"
+      )
+      if (allow) {
+        process.stdout.write(`${JSON.stringify(allow)}\n`)
+      }
+    }
     return 0
   }
   const message = `pro guard: ${reason}`

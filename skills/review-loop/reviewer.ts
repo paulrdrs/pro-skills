@@ -26,6 +26,8 @@ import {
   readPersonal
 } from "../setup/models.ts"
 
+import { reviewStatus } from "../setup/permissions.ts"
+
 type State = {
   area: string
   repo: string
@@ -346,6 +348,7 @@ function main(args: string[]) {
   const client = key as Harness
   const validClient = HARNESSES.includes(client)
   if (command === "show" && validClient) {
+    console.log(reviewStatus(client))
     for (const role of areas) {
       const picked = selection(client, role)
       console.log(
@@ -474,7 +477,7 @@ function launch(state: State, dir: string, brief: string, assignment?: string) {
     writeFileSync(
       join(dir, "state.json"),
       JSON.stringify({ ...state, session }),
-      { flag: "wx" }
+      { flag: "wx", mode: 0o600 }
     )
   }
   console.log(

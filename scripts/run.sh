@@ -6,6 +6,8 @@ case "${1:-}" in
   guard)      script=hooks/guard.ts ;;
   models)     script=skills/setup/models.ts ;;
   git)        script=skills/setup/git.ts ;;
+  permissions) script=skills/setup/permissions.ts ;;
+  permission-request) script=skills/setup/permissions.ts; set -- "$1" --hook ;;
   reviewer)   script=skills/review-loop/reviewer.ts ;;
   review)     script=skills/peer-review/review.ts ;;
   codex-link) script=scripts/codex-link.ts ;;

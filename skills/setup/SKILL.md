@@ -1,13 +1,36 @@
 ---
 name: setup
-description: "Choose reviewer models, effort, and when to fold review fixes into earlier commits."
+description: "Choose reviewer permissions, models, effort and when to fold review fixes into earlier commits."
 disable-model-invocation: true
 ---
 
 # Setup
 
-Change only the personal settings I request. If I don't name one, show my Git preference and reviewer models
+Change only the personal settings I request. If I don't name one, show my Git preference, reviewer permissions and models
 and ask what to change. Leave the plugin's files alone so my choices survive updates.
+
+## Reviewer permissions
+
+Run `/bin/sh <installed plugin>/scripts/run.sh permissions status <client>` for the current client
+(`claude`, `codex` or `copilot`). Always use the trusted installation for that client. For several clients,
+check each installation separately. Never grant a checkout permission to run its own code.
+
+- **Disabled** is the default. Offer to enable automatic approval for reviewer commands. Explain that
+  starts and resumes can run tests, send code to the chosen model and use that account's allowance.
+  In Codex this lets the launcher run outside the parent sandbox. This choice applies across projects.
+  Leave permissions off unless I explicitly opt in.
+- **Stale** means the approved path changed. Show me the new path and offer to repair the permission.
+  If the helper reports an unrecognized file, stop and show me the error. Preserve my other rules.
+- A setup lock pauses automatic approval. Wait for any running setup to finish. If interrupted,
+  show me the lock path. Only after I confirm no setup is running, remove the empty lock directory
+  with `rmdir` and retry the requested change. Never delete a populated lock.
+- With my agreement, replace `status` with `enable`, `repair` or `disable`. Verify the resulting status.
+  All clients need the installed hooks active and trusted. In Codex, tell me to review the
+  `PermissionRequest` hook in `/hooks`. Never change trust settings yourself.
+  Status describes the saved choice under `$XDG_CONFIG_HOME/pro-skills/reviewer-permissions`
+  (default `~/.config/pro-skills/reviewer-permissions`). It cannot verify hook trust.
+
+For permissions alone, stop here. A missing permission never prevents a review with ordinary approvals.
 
 ## Git preference
 

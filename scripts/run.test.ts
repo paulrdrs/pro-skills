@@ -67,6 +67,9 @@ for (const [name, runtime] of [
         )
         assert.equal(guard.status, 2, guard.stderr)
         assert.match(guard.stderr, /pro guard: .*GIT_EDITOR/)
+        const permission = run(["permissions", "status", "claude"])
+        assert.equal(permission.status, 0, permission.stderr)
+        assert.match(permission.stdout, /claude: disabled/)
         const set = run([
           "models",
           "set",

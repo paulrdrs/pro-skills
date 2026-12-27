@@ -156,9 +156,18 @@ native launch events expose `fork_turns`. A launcher command alone cannot prove 
 
 ## Change the guard or plugin setup
 
-- [hooks/hooks.json](hooks/hooks.json) registers the hook for Claude Code and Codex. Codex finds it only through
-  `extensions.com.openai.hooks` in [plugin.json](plugin.json). Copilot reads only
-  [its own copy](com.github.copilot/hooks/hooks.json), so change both: a test checks that they match.
+Test reviewer permission changes with temporary config and cache directories, a disposable Git checkout
+and a separate Codex home. Review both Codex hooks in `/hooks`. Compare disabled and enabled launches in each client. Check the returned
+reviewer ID on resume, try a mismatched repo and confirm disabling removes only the managed file.
+The [permission tests](skills/setup/permissions.test.ts) use a stub CLI and need no account.
+When changing path checks, run `bun test skills/setup/permissions.test.ts` on a case-insensitive
+macOS volume with a supported Node version. Check that the Node and macOS ACL tests ran.
+On case-sensitive volumes, the case alias tests check that differently named siblings stay distinct.
+
+- [hooks/hooks.json](hooks/hooks.json) registers the guard in Claude Code. Copilot reads
+  [its own copy](com.github.copilot/hooks/hooks.json). [Codex](hooks/codex.json) registers the same guard
+  and a separate `PermissionRequest` handler through `extensions.com.openai.hooks` in [plugin.json](plugin.json).
+  Keep all three guard registrations in sync.
   [guard.ts](hooks/guard.ts) routes calls to the Git and reviewer rules. Test both a command that should pass and one
   that should be blocked.
 - Claude Code reads [.claude-plugin/](.claude-plugin). Codex uses [plugin.json](plugin.json) and

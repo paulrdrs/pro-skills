@@ -42,10 +42,12 @@ The area reviewers are `reviewer-tests`, `reviewer-docs` and `reviewer-ui`. In C
 
 Use the installed plugin's launcher unless I explicitly choose another method. Keep GitHub and all
 other service calls with the agent running the review. Never run a launcher from the PR under review.
-In the commands below, `run` means `sh <installed review skill folder>/../../scripts/run.sh`.
+In the commands below, `run` means `/bin/sh <absolute installed plugin root>/scripts/run.sh`. Use the resolved path, without `..`.
 Use the current client (`claude`, `codex` or `copilot`) as `<client>`, even for a mixed team.
 
 1. Run `run reviewer show <client>`. Tell me which reviewers you picked and why, a line each.
+   Use the printed `Launcher` prefix in place of `run reviewer` below. If permissions are stale or unavailable,
+   suggest setup once and use ordinary approvals. Never change permissions during a review.
    If nothing is marked `(yours)` and I haven't specified a mix, mention once per conversation that
    `/pro:setup` (`$pro:setup` in Codex) can change the models and effort. Keep going.
 2. Write a separate brief per reviewer. Use absolute paths and the same checkout for the whole review.
@@ -58,7 +60,16 @@ Use the current client (`claude`, `codex` or `copilot`) as `<client>`, even for 
    - `run reviewer continue <id> --repo <repo> --prompt <round-file>` for every later read, including the final reviewer's second read.
    - Append `--proof <fresh-directory>` whenever the brief permits tests. Omit it for static reads, including on resume.
 
-Each CLI needs network access for its own sign-in and model calls. Request permission if needed.
+Run each command alone from the checkout root. For automatic approval use simple absolute paths without
+spaces, quotes or shell operators. Create a private folder with `mktemp -d` under the system
+temporary directory or Claude's scratchpad, outside the checkout.
+Create every brief and follow-up file there as a fresh `.md` or `.txt` file with mode `0600`.
+For shell writes, set `umask 077` in the same subshell before creating the file.
+If a writing tool sets a different mode, run `chmod 600` on that file before launching.
+Use the canonical brief path (`pwd -P` in that folder) so no symlinks need to be followed.
+In Codex request execution outside the sandbox for authentication without requesting a persistent rule.
+For a separate evidence directory or unsupported paths, use normal client permissions.
+Each CLI needs network access for sign-in and model calls. Request permission if needed.
 On a launch error or unavailable model, stop and show me the error. Never silently switch models or launch methods.
 
 Give each new reviewer only the neutral brief, its area and any permitted proof path. Keep the parent conversation
