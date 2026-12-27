@@ -140,52 +140,24 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 | [figure-it-out](skills/figure-it-out) | Get a plan for a tricky task, then approve it and see what worked. |
 | [setup](skills/setup) | Choose reviewer permissions, models, effort and how to commit review fixes. |
 
-## Review settings
+<a id="review-settings"></a>
 
-**Models.** Run `/pro:setup` or `$pro:setup` to change the [defaults](models.json). Your choices survive
-updates in `~/.config/pro-skills/models.json`, or `$XDG_CONFIG_HOME/pro-skills/models.json` if set.
-Each reviewer starts a separate session in your current client's CLI. You can mix CLIs with `setup`.
-Each one needs its own sign-in and uses that account's allowance. Resumes keep the same settings.
-Ask `setup` for Copilot Fusion if you want Copilot to choose the model on each turn. Fusion manages effort itself.
+## My reviewers, my rules
 
-**Reviewer permissions are off by default.** Ask `setup` to enable, inspect, repair or remove automatic
-approval in each client. Reviewers can send code to a model, use account credits and run targeted tests.
-Only enable this for work you trust. Your choice applies across projects.
+I like a second opinion. After five rounds, I’d like some sleep.
 
-The plugin checks reviewer lookups, starts and resumes through Claude Code and Copilot’s `PreToolUse`
-hooks and Codex’s `PermissionRequest` hook. In Codex, review the hook in `/hooks` before trusting it.
-It can approve running the launcher outside the parent sandbox. If an update moves the plugin,
-ask [setup](skills/setup/SKILL.md#reviewer-permissions) to repair the saved path. Other commands
-keep their usual permission checks. Starts and resumes need Git in `/usr/bin` or `/bin` to confirm
-the checkout root.
+Run `/pro:setup` in Claude Code or Copilot, or `$pro:setup` in Codex.
 
-Use resolved paths (`pwd -P`) for the checkout, brief and proof directory. Create proof directories
-under `umask 077`. Symlinks, hard-linked briefs, group- or world-writable directories without the
-sticky bit and macOS directory ACL grants fall back to ordinary approval. Keep shared directory permissions intact.
+- **Pick your reviewers.** Mix models, effort levels, and CLIs. Your choices survive updates.
+- **Decide where fixes land.** Fold them into earlier commits or keep them separate. Published history
+  stays untouched by default.
+- **Skip repeat prompts.** Automatic approval is off by default. Opting in covers every project in that client.
+  Reviewers can send code to models, use credits, and run tests.
 
-**Fixes.** When preparing or updating your PR, the agent sends each round’s fixes back for review together.
-Round one covers issues and nits. Round two accepts new nits only if the first round’s fixes introduced them.
-After that, reviewers verify earlier fixes and flag issues only. The loop stops after five rounds, including
-any final pass. A standalone review leaves the branch alone unless you ask for fixes.
+**Running untrusted code?** Use a disposable environment without credentials, connected services,
+or access to your checkout.
 
-By default, the review loop folds fixes into earlier commits only on unpublished branches.
-Use `/pro:setup` or `$pro:setup` to keep fixes separate or to allow rewriting your published branch.
-All three clients read the global Git setting [`pro.reviewFixups`](skills/setup/SKILL.md#git-preference).
-
-**Permissions.** Opening a PR or updating it with changes includes the push it needs. Preparing a PR
-locally doesn't publish it. Peer review uses your GitHub connection and posts only with your approval.
-Running someone else’s PR code requires isolation or your explicit approval.
-
-The [launcher](skills/review-loop/reviewer.ts) starts outside the checkout and restricts connected tools.
-Claude and Codex can run targeted tests with a fresh proof directory each round. Copilot gets file search
-and reads only. A failed launch stops the review. You can explicitly request native agents, which may
-inherit connected tools. Copilot's `/subagents` and Codex's agent links apply only to native reviews.
-
-We've tested the launcher on macOS. It uses CLI permissions and still allows local reads. Session state
-and logs can contain private code. They stay under `$XDG_CACHE_HOME/pro-skills/reviewers` (default
-`~/.cache/pro-skills/reviewers`) until you remove them. Each CLI may also keep its own history.
-For untrusted code, use a disposable environment without credentials or connected services.
-Even a test can write files or use the network.
+[How reviews work](REVIEWS.md) · [Default models](models.json) · [Setup](skills/setup)
 
 ## Update
 
