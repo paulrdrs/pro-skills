@@ -4,6 +4,7 @@ set -eu
 case "$0" in */*) root=${0%/*}/.. ;; *) root=.. ;; esac
 case "${1:-}" in
   guard)      script=hooks/guard.ts ;;
+  done)       script=skills/done/done.ts ;;
   models)     script=skills/setup/models.ts ;;
   git)        script=skills/setup/git.ts ;;
   permissions) script=skills/setup/permissions.ts ;;
