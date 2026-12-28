@@ -12,7 +12,7 @@ a month later and ask why I made that change, I want to know what I wrote down a
 Whenever I try a new model, I look for [instructions I can delete](PHILOSOPHY.md).
 
 [claude.ai](#claudeai) · [Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) ·
-[GitHub Copilot CLI](#github-copilot-cli) · [All 12 skills](#skills)
+[GitHub Copilot CLI](#github-copilot-cli) · [All 13 skills](#skills)
 
 ## Where was I? Better [`recall`](skills/recall)
 
@@ -60,6 +60,19 @@ Sam sends you a PR. Paste the link after the command.
 > `cart.js:18` · could we handle an empty cart here? `items[0].price` throws when I remove the last item.
 
 You pick the comments. Nothing goes on the PR until you say so.
+
+## Calling it a night? [`done`](skills/done)
+
+Run `/pro:done` in Claude Code or Copilot, or `$pro:done` in Codex. It only cleans up what this
+session created. It uses `lsof` to check for open files before removing a clean, published
+worktree. If it can’t verify exclusive use, the worktree stays. It deletes local branches
+once `gh` confirms their GitHub PRs merged.
+It archives the conversation where supported. Ask for a preview to see what would go.
+
+Say we created two worktrees tonight. One’s pushed. The other has a half-written test.
+Only the first goes. Your current worktree and any the app manages stay put.
+After an amend or rebase, `done` also keeps a worktree or branch if its reflog still
+holds commits you’d otherwise lose.
 
 ## Install
 
@@ -151,12 +164,13 @@ Your agent can pick up these five skills from the task. You don’t need to name
 | [agent-writing](skills/agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
 | [unslop](skills/unslop) | “Shorten these release notes. Keep the migration steps.” |
 
-Start these seven by name, for example `/pro:recall` or `$pro:recall`.
+Start these eight by name, for example `/pro:recall` or `$pro:recall`.
 
 | Skill | What it does |
 | --- | --- |
 | [peer-review](skills/peer-review) | Review someone else’s PR and draft comments for approval. |
 | [recall](skills/recall) | Pick up where you left off in this workspace. |
+| [done](skills/done) | Clean up this session’s worktrees and merged local branches, then sign off. |
 | [sharpen](skills/sharpen) | Get a prompt you can edit before the work starts. |
 | [reflect](skills/reflect) | Get perspectives you missed in the conversation. |
 | [distill](skills/distill) | Turn repeated corrections into a proposed skill edit and a regression case. |

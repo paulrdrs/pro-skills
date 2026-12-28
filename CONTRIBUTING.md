@@ -200,6 +200,7 @@ On the public upstream repo, the `release` job tags the exact commit that passed
 If the tag already points there, rerunning the job is safe. A conflicting tag fails the job.
 
 Run `bun run lint` for Biome and Markdown checks and `bun run test` for TypeScript and the Bun tests.
+The `done` tests need `lsof` on your PATH to check for open files in disposable worktrees.
 [Checks](.github/workflows/checks.yml) runs both on PRs and pushes to `main`.
 On PRs to `main` and upstream pushes to `main`, it also requires the next minor version in both manifests.
 If you changed a skill, tell the reviewer which example shows the difference.

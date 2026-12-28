@@ -74,6 +74,13 @@ describe("skill discovery", () => {
           })
         : {}
       assert.equal(metadata.name, name)
+      if (name === "done") {
+        assert.equal(
+          metadata["disable-model-invocation"],
+          true,
+          "Cleanup needs explicit invocation"
+        )
+      }
       if (name === "review-loop") {
         assert.match(metadata.description, /the usual review/i)
         assert.match(metadata.description, /review with subagents/i)
