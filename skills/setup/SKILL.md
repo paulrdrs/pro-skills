@@ -1,13 +1,38 @@
 ---
 name: setup
-description: "Choose reviewer permissions, models, effort and when to fold review fixes into earlier commits."
+description: "Choose automatic updates, reviewer permissions, models, effort and when to fold review fixes into earlier commits."
 disable-model-invocation: true
 ---
 
 # Setup
 
-Change only the personal settings I request. If I don't name one, show my Git preference, reviewer permissions and models
-and ask what to change. Leave the plugin's files alone so my choices survive updates.
+If I ask to see my settings, show the saved choices without changing anything.
+If I name a setting, go straight to it. For a bare setup request, explain that setup is optional and
+ask what I want to do. Offer these choices before running any commands.
+
+- Turn automatic updates on or off.
+- Pick reviewer models and effort.
+- Manage reviewer permissions.
+- Choose where review fixes land.
+- Keep the current settings and finish.
+
+Check only the settings I choose. Use the current client unless I name others. Leave the plugin files alone.
+If I request multiple changes, save model choices before linking native reviewers.
+
+## Native Codex reviewers
+
+Only if I explicitly ask to link native reviewers, explain that they can inherit connected tools.
+Use the trusted Codex installation. Check `$CODEX_HOME/agents/pro` (default `~/.codex/agents/pro`).
+Stop if the agents directory is shared or the existing entry could belong to someone else.
+Run `/bin/sh <installed plugin>/scripts/run.sh codex-link` and verify the link. Report any error.
+Ask me to start a new session. For linking alone, stop here.
+
+## Automatic updates
+
+Use the [update instructions](updates.md) for the current CLI. Check other clients only if named.
+Show the saved choice and what will run. Enable only on explicit request. New releases can run code
+as me, including hooks. Leave hook trust, reviewer permissions and global update policies alone.
+For updates alone, stop here.
 
 ## Reviewer permissions
 
@@ -68,6 +93,6 @@ A route applies across all clients. It uses the chosen CLI's own sign-in, model 
 3. Check `run reviewer show <client>` again. Report reviewer, CLI, model, effort and my overrides.
    New reviewers pick up changes immediately. Resumed reviewers keep their original choices.
 
-Only for explicitly requested native agents, use Copilot's `/subagents` or relink Codex reviewers
-with `run codex-link` and start a new session. Report any relink failure. Native Claude agents use
+Only for explicitly requested native agents, use Copilot's `/subagents` or follow
+[Native Codex reviewers](#native-codex-reviewers). Native Claude agents use
 the client's Agent options and may support fewer model names.
