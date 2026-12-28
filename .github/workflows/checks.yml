@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -12,6 +13,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,13 +24,60 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      - name: Check both plugin versions against the PR base or previous main tip
+        id: version
+        if: >-
+          github.base_ref == 'main' ||
+          (github.event_name == 'push' && github.repository == 'paulrdrs/pro-skills')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          version=$(bun scripts/bump.ts "$BASE" --check)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
         env:
           HUSKY: "0"
       - run: bun run lint
       - run: bun run test
+      # A skip in an earlier PR commit can suppress the entire rebase push on main.
+      - name: Reject skipped releases
+        id: skip-directives
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          skipped=$(git log --format=%h -i -E \
+            --grep='\[(skip ci|ci skip|no ci|skip actions|actions skip)\]' \
+            --grep='^skip-checks:[[:space:]]*true[[:space:]]*$' "$PR_BASE..$PR_HEAD")
+          if [ -n "$skipped" ]; then
+            echo "Remove GitHub Actions skip directives from these commits: $skipped" >&2
+            exit 1
+          fi
       - if: github.event_name == 'pull_request'
         run: bunx commitlint --from "$PR_BASE" --to "$PR_HEAD" --verbose
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+
+  release:
+    needs: checks
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'paulrdrs/pro-skills' &&
+      github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Tag the checked commit
+        env:
+          VERSION: ${{ needs.checks.outputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          git push --no-follow-tags origin "$GITHUB_SHA:refs/tags/v$VERSION"
