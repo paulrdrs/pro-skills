@@ -174,17 +174,34 @@ On case-sensitive volumes, the case alias tests check that differently named sib
   [the Codex marketplace](.agents/plugins/marketplace.json). Copilot uses [plugin.json](plugin.json) and Claude Code's
   marketplace. Because that `plugin.json` is an Agent Plugins manifest, Copilot reads agents and hooks only from
   [com.github.copilot/](com.github.copilot). `scripts/manifests.test.ts` checks that the manifests agree on the plugin
-  name and version. Leave both versions alone in PRs. Clients cache the plugin by version.
-  In the public repo, [Release](.github/workflows/release.yml) runs [bump.ts](scripts/bump.ts) after Checks
-  passes on a push to `main`. It raises the minor version in both manifests and pushes the commit and tag
-  together. It skips forks, private repositories, stale runs and commits that already have a version tag.
+  name and version.
 - [rules/](rules) contains optional instructions users import themselves. [CLAUDE.md](CLAUDE.md) applies to
   work in this repository.
 
 ## Before opening a pull request
 
+Every PR to `main` includes the next minor version in both plugin manifests, even for docs.
+Clients cache plugins by version, and a marketplace can sync as soon as the PR merges.
+
+```bash
+git fetch https://github.com/paulrdrs/pro-skills.git main &&
+  git rebase FETCH_HEAD &&
+  bun scripts/bump.ts FETCH_HEAD &&
+  git add plugin.json .claude-plugin/plugin.json
+```
+
+Include the staged versions in your change. Running the helper again against the same base keeps
+the same version. If another PR lands first, GitHub blocks the merge until you update your branch
+and `checks` passes again. Repeat the steps above. If versions conflict during the rebase, keep
+the versions from `main` in both files, preserve other edits, and finish the rebase before bumping.
+Fold the new bump into your commit before pushing.
+
+On the public upstream repo, the `release` job tags the exact commit that passed on `main`.
+If the tag already points there, rerunning the job is safe. A conflicting tag fails the job.
+
 Run `bun run lint` for Biome and Markdown checks and `bun run test` for TypeScript and the Bun tests.
-[Checks](.github/workflows/checks.yml) runs both on GitHub-hosted runners for PRs and pushes to `main`.
+[Checks](.github/workflows/checks.yml) runs both on PRs and pushes to `main`.
+On PRs to `main` and upstream pushes to `main`, it also requires the next minor version in both manifests.
 If you changed a skill, tell the reviewer which example shows the difference.
 
 Use a single Conventional Commits subject line of at most 80 characters, without a body or trailers, for example
@@ -198,16 +215,20 @@ If you don’t have write access, [fork the repo](https://github.com/paulrdrs/pr
 fork as a Git remote before you push. The [GitHub CLI](https://cli.github.com/manual/gh_repo_fork) can do
 both from your clone with `gh repo fork --remote`.
 
-PRs merge by rebase. Checks runs commitlint on every commit. Group each change with its tests and docs so a
+PRs merge by rebase. Checks runs commitlint on every commit. Leave out GitHub Actions skip directives.
+Even one early in the branch can prevent the release tag. Group each change with its tests and docs so a
 reviewer could revert it on its own. On your own PR branch, fold fixes into the commit they correct. Replace
 `<commit>` with its hash and check that nobody else has pushed to your branch before rewriting it.
 
 ```bash
 git commit --fixup=<commit>
-git fetch https://github.com/paulrdrs/pro-skills.git main
-GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --no-update-refs FETCH_HEAD
-git push --force-with-lease
+git fetch https://github.com/paulrdrs/pro-skills.git main &&
+  GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --no-update-refs FETCH_HEAD &&
+  bun scripts/bump.ts FETCH_HEAD --check &&
+  git push --force-with-lease
 ```
+
+If that rebase picked up a new version, repeat the bump and fold it in before pushing.
 
 Use the same format and 80-character limit for the PR title. Explain the problem and the change in the
 [PR template](.github/pull_request_template.md). Checks already reports lint and test results.

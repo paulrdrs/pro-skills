@@ -12,6 +12,9 @@ See `README.md` for setup and `CONTRIBUTING.md` for the repo layout and developm
 - **Name none of my other repos, products or orgs** anywhere in this repo: skills, agents, hooks, tests, docs or
   commit messages. Examples are invented. A skill learns a repo's specifics from that repo at run time (its
   `AGENTS.md`, `CONTRIBUTING.md`, `package.json`).
+- **Every PR to main** includes both plugin versions. After rebasing onto the latest upstream
+  `main`, run `bun scripts/bump.ts <upstream-main-sha>` and commit both manifests with the change.
+  Repeat after another PR lands. See [CONTRIBUTING.md](CONTRIBUTING.md#before-opening-a-pull-request).
 - **Commits:** one Conventional Commits subject line of at most 80 characters, no body and no trailers
   (`commitlint.config.ts`).
 - **PR titles read like a commit subject,** also at most 80 characters: the type of the main change and what it
