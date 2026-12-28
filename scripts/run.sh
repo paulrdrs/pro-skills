@@ -10,6 +10,7 @@ case "${1:-}" in
   permission-request) script=skills/setup/permissions.ts; set -- "$1" --hook ;;
   reviewer)   script=skills/review-loop/reviewer.ts ;;
   review)     script=skills/peer-review/review.ts ;;
+  codex-update) script=skills/setup/codex-update.ts ;;
   codex-link) script=scripts/codex-link.ts ;;
   *) echo "Unknown pro helper: ${1:-}" >&2; exit 2 ;;
 esac

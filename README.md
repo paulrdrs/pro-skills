@@ -78,16 +78,17 @@ a ZIP, open the copy marked **By you** and choose **… → Disable**.
 
 ### Command line
 
-Install your client’s CLI, then run its commands below in Bash or Zsh on macOS or Linux.
+With your CLI installed, run its two commands in Bash or Zsh on macOS or Linux. Start a new session.
+The defaults are ready to use. [Setup](#setup) is optional.
 
 #### Claude Code
 
 ```bash
-claude plugin marketplace add paulrdrs/pro-skills
-claude plugin install pro@pro-skills --scope user
+claude plugin marketplace add paulrdrs/pro-skills &&
+  claude plugin install pro@pro-skills --scope user
 ```
 
-Start a new session. Check `/skills` for `pro:` skills and `/agents` for `pro:reviewer-*`.
+Check `/skills` for `pro:` skills and `/agents` for `pro:reviewer-*`.
 
 <details>
 <summary>Optional Claude Code settings</summary>
@@ -104,30 +105,39 @@ to `~/.claude/CLAUDE.md`, for example `@/path/to/pro-skills/rules/git.md`.
 #### ChatGPT/Codex
 
 ```bash
-(
-  set -eo pipefail
-  codex plugin marketplace add paulrdrs/pro-skills
-  if command -v bun >/dev/null; then js=(bun --config=/dev/null --no-env-file); else js=(node); fi
-  plugin=$(codex plugin add pro@pro-skills --json | "${js[@]}" -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).installedPath')
-  [[ "$plugin" = /* && -f "$plugin/scripts/run.sh" ]] || { echo "Cannot locate installed reviewers"; exit 1; }
-  sh "$plugin/scripts/run.sh" codex-link
-)
+codex plugin marketplace add paulrdrs/pro-skills &&
+  codex plugin add pro@pro-skills
 ```
 
-Only native agents need the last command. It links the reviewers into `~/.codex/agents/pro` (or `$CODEX_HOME/agents/pro`).
-Open `/hooks` and review the guard. Codex skips it until you trust it and asks again when it changes.
-Plugin hooks need Codex 0.175 or later.
+Open `/hooks` in Codex 0.175 or later and review the guard. Codex skips it until you trust it
+and asks again when it changes.
 
-Start a new session to load the plugin.
+<details>
+<summary>Optional native Codex reviewers</summary>
+
+The default reviewer launcher needs no extra steps. If you prefer native agents, run
+`$pro:setup link my native reviewers` and start a new session. This links reviewers into
+`$CODEX_HOME/agents/pro` (usually `~/.codex/agents/pro`). Native agents can inherit connected tools.
+
+</details>
 
 #### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add paulrdrs/pro-skills
-copilot plugin install pro@pro-skills
+copilot plugin marketplace add paulrdrs/pro-skills &&
+  copilot plugin install pro@pro-skills
 ```
 
-Start a new session. The guard only runs in folders you trust. Check `/subagents` for `reviewer-*`.
+The guard only runs in folders you trust. Check `/subagents` for `reviewer-*`.
+
+### Setup
+
+Run `/pro:setup` in Claude Code or Copilot, or `$pro:setup` in Codex. Pick a setting or ask directly.
+
+- “Turn on [automatic updates](#update).”
+- “Show me [who reviews my code](#my-reviewers-my-rules).”
+
+You can change your mind later. Run setup again to change a setting or turn it off.
 
 ## Skills
 
@@ -151,7 +161,7 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 | [reflect](skills/reflect) | Get perspectives you missed in the conversation. |
 | [distill](skills/distill) | Turn repeated corrections into a proposed skill edit and a regression case. |
 | [figure-it-out](skills/figure-it-out) | Get a plan for a tricky task, then approve it and see what worked. |
-| [setup](skills/setup) | Choose reviewer permissions, models, effort and how to commit review fixes. |
+| [setup](skills/setup) | Set up automatic updates and review preferences. |
 
 <a id="review-settings"></a>
 
@@ -159,7 +169,7 @@ Start these seven by name, for example `/pro:recall` or `$pro:recall`.
 
 I like a second opinion. After five rounds, I’d like some sleep.
 
-Run `/pro:setup` in Claude Code or Copilot, or `$pro:setup` in Codex.
+Open [setup](#setup) to change how reviews work.
 
 - **Pick your reviewers.** Mix models, effort levels, and CLIs. Your choices survive updates.
 - **Decide where fixes land.** Fold them into earlier commits or keep them separate. Published history
@@ -176,33 +186,39 @@ or access to your checkout.
 
 On [claude.ai](#claudeai), **Sync automatically** keeps Pro Skills up to date from GitHub.
 
-For CLI installs, run the commands for your client, then start a new session.
+For CLI installs, turn on automatic updates in [setup](#setup).
+
+- Claude Code checks for updates at session start. Copilot does too, in trusted folders.
+- Codex uses a daily user task on macOS (launchd) or Linux (systemd). Rerun setup
+  to refresh the updater itself. Turn the task off before uninstalling.
+
+Only opt in if you trust future releases to run code on your machine. Start a new session to pick up
+changes. Use setup to repair stale reviewer permissions. In Codex, review changed hooks in `/hooks`.
+
+Prefer manual updates? Run the commands below for your client.
 
 ### Update Claude Code
 
 ```bash
-claude plugin marketplace update pro-skills
-claude plugin update pro@pro-skills
+claude plugin marketplace update pro-skills &&
+  claude plugin update pro@pro-skills
 ```
 
 ### Update ChatGPT/Codex
 
 ```bash
-(
-  set -eo pipefail
-  codex plugin marketplace upgrade pro-skills
-  if command -v bun >/dev/null; then js=(bun --config=/dev/null --no-env-file); else js=(node); fi
-  plugin=$(codex plugin add pro@pro-skills --json | "${js[@]}" -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).installedPath')
-  [[ "$plugin" = /* && -f "$plugin/scripts/run.sh" ]] || { echo "Cannot locate installed reviewers"; exit 1; }
-  sh "$plugin/scripts/run.sh" codex-link
-)
+codex plugin marketplace upgrade pro-skills &&
+  codex plugin add pro@pro-skills
 ```
+
+If you use [native reviewers](#chatgptcodex), relink them in a fresh session with
+`$pro:setup link my native reviewers`. Restart Codex to load the new links.
 
 ### Update GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace update pro-skills
-copilot plugin update pro@pro-skills
+copilot plugin marketplace update pro-skills &&
+  copilot plugin update pro@pro-skills
 ```
 
 ## Contributing
