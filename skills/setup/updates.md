@@ -12,8 +12,12 @@ Read only the relevant settings in my `settings.json`. Claude uses `CLAUDE_CONFI
 1. Find `extraKnownMarketplaces["pro-skills"]`. Expect `source.source` to be `github` and
    `source.repo` to be `paulrdrs/pro-skills`. If missing or different, leave it alone and show the
    [install steps](../../README.md#command-line). An absent `autoUpdate` means no explicit choice.
-2. Explain that this covers installed plugins from this marketplace at session start.
-   Copilot needs a trusted folder and an interactive or `-p` session.
+2. Explain when the current client checks for updates to installed plugins from this marketplace.
+   - [Claude Code](https://code.claude.com/docs/en/plugins/loading#when-auto-update-runs) waits up to
+     ten minutes after the first message in an interactive session. Keep the session open for the
+     background check. Once Claude Code installs the update, I can load it with `/reload-plugins`
+     or wait for the next session.
+   - Copilot checks at the start of an interactive or `-p` session in a trusted folder.
 3. On request, edit only that entry's `autoUpdate` boolean, alongside `source`.
    Use `true` for enable and `false` for disable. Preserve other fields, comments and formatting.
    Never change the top-level `autoUpdate` or project settings.
