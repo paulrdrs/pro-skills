@@ -56,6 +56,15 @@ describe("the plugin manifests", () => {
 
 describe("skill discovery", () => {
   const skills = readdirSync(join(ROOT, "skills"), { withFileTypes: true })
+  const decisionSkills = ["principles", "goals", "probe"]
+  test("ships all three project decision skills", () => {
+    for (const name of decisionSkills) {
+      assert.ok(
+        skills.some((entry) => entry.isDirectory() && entry.name === name),
+        `missing skills/${name}`
+      )
+    }
+  })
   for (const { name } of skills.filter((entry) => entry.isDirectory())) {
     test(`${name} has matching skill metadata for Claude Code, Copilot and Codex`, () => {
       const dir = join(ROOT, "skills", name)
@@ -74,6 +83,13 @@ describe("skill discovery", () => {
           })
         : {}
       assert.equal(metadata.name, name)
+      if (decisionSkills.includes(name)) {
+        assert.equal(
+          metadata["disable-model-invocation"] ?? false,
+          name !== "probe",
+          "Only probe can start automatically among the project decision skills"
+        )
+      }
       if (name === "done") {
         assert.equal(
           metadata["disable-model-invocation"],

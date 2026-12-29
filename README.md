@@ -12,7 +12,7 @@ a month later and ask why I made that change, I want to know what I wrote down a
 Whenever I try a new model, I look for [instructions I can delete](PHILOSOPHY.md).
 
 [claude.ai](#claudeai) · [Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) ·
-[GitHub Copilot CLI](#github-copilot-cli) · [All 13 skills](#skills)
+[GitHub Copilot CLI](#github-copilot-cli) · [All 16 skills](#skills)
 
 ## Where was I? Better [`recall`](skills/recall)
 
@@ -35,6 +35,17 @@ In [this example](evals/recall), the answer fits in two lines.
 > Sync used to wait 30 seconds for a lock to expire, plus 15 in case the clocks disagreed.
 > We removed the lock but kept the delay. Before cutting it to five seconds, check what
 > happens when two syncs retry at once.
+
+## Five rounds or three? Let’s [`probe`](skills/probe)
+
+“Would shorter reviews save us money?”
+
+In [this example](evals/probe/rounds), three rounds cost 18 credits. The full reviews cost 27.
+But the shorter run pauses right before the final reviewer catches a duplicate charge.
+
+Use [`principles`](skills/principles) to spell out which trade-offs you’ll accept and
+[`goals`](skills/goals) to say how you’ll measure success. `probe` can use what you’ve already
+written. You don’t need to run all three.
 
 ## One last [`review-loop`](skills/review-loop) before I push
 
@@ -154,20 +165,23 @@ You can change your mind later. Run setup again to change a setting or turn it o
 
 ## Skills
 
-Your agent can pick up these five skills from the task. You don’t need to name them.
+Your agent can pick up these six skills from the task. You don’t need to name them.
 
 | Skill | Try it |
 | --- | --- |
 | [review-loop](skills/review-loop) | “Push these changes to my PR.” |
+| [probe](skills/probe) | “Should we cut reviews from five rounds to three? What would we miss?” |
 | [why](skills/why) | “Why do we wait 45 seconds before retrying? Do we still need to?” |
 | [technical-writing](skills/technical-writing) | “Show me how to use the CSV export in one README example.” |
 | [agent-writing](skills/agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
 | [unslop](skills/unslop) | “Shorten these release notes. Keep the migration steps.” |
 
-Start these eight by name, for example `/pro:recall` or `$pro:recall`.
+Start these ten by name, for example `/pro:recall` or `$pro:recall`.
 
 | Skill | What it does |
 | --- | --- |
+| [principles](skills/principles) | Decide which trade-offs to make again and where to draw the line. |
+| [goals](skills/goals) | Define what success looks like and how to check it. |
 | [peer-review](skills/peer-review) | Review someone else’s PR and draft comments for approval. |
 | [recall](skills/recall) | Pick up where you left off in this workspace. |
 | [done](skills/done) | Clean up this session’s worktrees and merged local branches, then sign off. |
@@ -253,6 +267,7 @@ Thanks to [Lauren Tan](https://github.com/poteto) for [pstack](https://github.co
 ([MIT](https://github.com/cursor/plugins/blob/main/pstack/LICENSE)). `sharpen` and `figure-it-out` grew out
 of her skills of the same names. The check beyond the diff in `reviewer-logic` comes from her `blast-radius`.
 Her work also inspired `technical-writing`, `unslop`, `recall`, `reflect` and `why`.
+Her [post on project decisions](https://x.com/poteto/status/2137630422595231887) inspired `principles`, `goals` and `probe`.
 
 Thanks to [Matt Pocock](https://github.com/mattpocock) for
 [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)
