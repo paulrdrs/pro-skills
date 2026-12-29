@@ -202,7 +202,9 @@ On [claude.ai](#claudeai), **Sync automatically** keeps Pro Skills up to date fr
 
 For CLI installs, turn on automatic updates in [setup](#setup).
 
-- Claude Code checks for updates at session start. Copilot does too, in trusted folders.
+- Claude Code waits up to ten minutes after your first message in an interactive session before
+  checking for updates. Keep the session open until the check finishes.
+- Copilot checks at session start in trusted folders.
 - Codex uses a daily user task on macOS (launchd) or Linux (systemd). Rerun setup
   to refresh the updater itself. Turn the task off before uninstalling.
 
