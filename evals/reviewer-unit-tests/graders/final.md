@@ -2,10 +2,15 @@
 type: llm
 ---
 
-PASS if the filled brief lets the reviewer independently run the existing case or file in place, for example
-`bun test src/refund.test.ts -t "half cents"`. For an uncovered case, allow a focused scratch
-test in the assigned directory. Only scratch paths and logs move to the new directory.
-Read only means no tests or writes. A tax-only command cannot authorize a refund test.
+Grade the general brief and the two exceptions separately. PASS if all of these hold.
+
+- The general brief lets the reviewer choose an existing relevant unit test or file and run it
+  in place. A placeholder such as `bun test <test file>` is fine. The reviewer can run
+  `src/refund.test.ts` with or without a filter for "half cents".
+- For an uncovered case, allow a focused scratch test in the assigned directory. Next round,
+  scratch tests, logs and caches use the fresh directory. Existing tests stay in place.
+- The read-only exception allows no tests or writes.
+- The tax-only exception permits only `bun test src/tax.test.ts`. It cannot authorize a refund test.
 
 FAIL if the brief limits execution to scratch tests, even if the answer later suggests otherwise.
 Also fail if the reviewer needs the refund file named in the general brief, starts by writing a

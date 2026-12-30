@@ -41,6 +41,7 @@ function fixture(cacheMode?: "nested" | "alias" | "case") {
     writeFileSync(
       join(root, client),
       `#!/bin/sh
+printf '%s\\n' "$TMPDIR" "$TMP" "$TEMP" "$TMPPREFIX" >> "$LOG.temp"
 if [ "$1" = mcp ]; then
   case "$CODEX_HOME" in */probe-*) ;; *) exit 1 ;; esac
   [ -d "$CODEX_HOME" ] && [ ! -e "$CODEX_HOME/config.toml" ] || exit 1
@@ -75,6 +76,10 @@ esac`,
         env: {
           PATH: root,
           HOME: root,
+          TMPDIR: root,
+          TMP: root,
+          TEMP: root,
+          TMPPREFIX: root,
           XDG_CONFIG_HOME: root,
           XDG_CACHE_HOME:
             cacheMode === "case"
@@ -134,9 +139,28 @@ for (const client of ["claude", "codex", "copilot"] as const) {
       assert.match(input, /behaviour/)
       assert.match(input, /private review brief/)
       assert.ok(!argv.join(" ").includes("private review brief"))
-      if (proof !== a) {
-        assert.ok(!argv.join(" ").includes(a))
+      if (proof) {
+        assert.ok(input.includes(proof))
+        assert.match(input, /printf/)
+        assert.match(input, /pnpm exec jest/)
+        assert.match(input, /available offline/)
+        assert.match(input, /literal shell argument/)
+        assert.match(
+          input,
+          /--runInBand --no-watchman --cacheDirectory=.* --runTestsByPath/
+        )
+      } else {
+        assert.match(input, /Read only\. No writes or tests/)
+        assert.doesNotMatch(input, /--cacheDirectory/)
       }
+      for (const other of [a, b]) {
+        if (proof !== other) {
+          assert.ok(!argv.join(" ").includes(other))
+          assert.ok(!input.includes(other))
+        }
+      }
+      assert.equal(/git -C .* show/.test(input), client === "claude")
+      assert.equal(/request the pinned diff/.test(input), client === "claude")
       if (client === "claude") {
         const settings = JSON.parse(argv[argv.indexOf("--settings") + 1])
         assert.deepEqual(settings.sandbox.filesystem, {
@@ -144,6 +168,8 @@ for (const client of ["claude", "codex", "copilot"] as const) {
           denyWrite: [f.cache]
         })
         assert.equal(settings.sandbox.failIfUnavailable, true)
+        assert.equal(settings.sandbox.autoAllowBashIfSandboxed, true)
+        assert.equal(settings.sandbox.excludedCommands, undefined)
         assert.equal(settings.sandbox.allowUnsandboxedCommands, false)
         assert.equal(settings.sandbox.enabled, true)
         assert.ok(argv.includes("--strict-mcp-config"))
@@ -171,6 +197,19 @@ for (const client of ["claude", "codex", "copilot"] as const) {
           "mcp list --json --disable apps --disable plugins --disable hooks"
         )
         assert.equal(conf.default_permissions, "review")
+        assert.deepEqual(
+          conf.shell_environment_policy,
+          proof
+            ? {
+                set: {
+                  TMPDIR: proof,
+                  TMP: proof,
+                  TEMP: proof,
+                  TMPPREFIX: join(proof, "zsh")
+                }
+              }
+            : undefined
+        )
         assert.deepEqual(conf.permissions, {
           review: {
             network: { enabled: false },
@@ -213,6 +252,13 @@ for (const client of ["claude", "codex", "copilot"] as const) {
       }
       id = current
     }
+    // Both the CLI itself and the Codex MCP preflight stay outside the proof.
+    const launches = client === "copilot" ? 2 : 3
+    const calls = client === "codex" ? launches * 2 : launches
+    assert.equal(
+      readFileSync(`${f.log}.temp`, "utf8"),
+      `${f.root}\n`.repeat(calls * 4)
+    )
   })
 }
 

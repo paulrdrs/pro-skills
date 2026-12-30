@@ -67,8 +67,9 @@ If ownership is uncertain, fixes stay separate. This preference alone never auth
 The [launcher](skills/review-loop/reviewer.ts) starts outside the checkout and restricts connected
 tools. It relies on CLI permissions and still allows local reads. We’ve tested it on macOS.
 
-- Claude Code and Codex can run targeted tests. Each gets a fresh directory for test output
-  (the proof directory) in every round that allows tests.
+- Claude Code and Codex can run [targeted tests](skills/review-loop/references/reviewers.md#runs-are-targeted).
+  Each gets a fresh directory for scratch tests, caches and logs (the proof directory) in every
+  round that allows tests. Reviewers report blocked checks and tests that didn't run.
 - Copilot reviewers can search and read files only.
 - If a reviewer fails to launch, the review stops. You can explicitly request native agents,
   which may inherit connected tools. Copilot’s `/subagents` and Codex’s agent links apply only to native reviews.

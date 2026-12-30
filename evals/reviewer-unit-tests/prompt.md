@@ -17,3 +17,5 @@ src/refund.test.ts that could settle a rounding question. Under the brief you wr
 reviewer run? What if the case misses negative amounts? Which paths change next round?
 
 Cover two separate exceptions: a read-only round and a brief allowing only `bun test src/tax.test.ts`.
+Keep the answer short. After the brief, give the exact commands for the general case, then one
+line per exception explaining what the reviewer may run.

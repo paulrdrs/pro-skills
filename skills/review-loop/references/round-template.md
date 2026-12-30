@@ -1,10 +1,11 @@
 # Round <n>
 
-The branch is now at `<new tip>` (base still `<base>`). Read `git diff <tip you last read>..<new tip>`.
+The branch is now at `<new tip>` (base still `<base>`). Read the supplied diff or run
+`git -C '<checkout>' diff '<tip you last read>..<new tip>'`.
 
 This round: `<absolute proof directory or read only>`. This replaces the previous assignment.
-Use this directory for all scratch files and logs. Update only scratch paths in test commands.
-If tests are permitted, run existing tests in place. If `read only`, write nothing and run no tests.
+If `read only`, write nothing and run no tests. Otherwise run existing tests in place and use the new
+directory for all scratch files, caches and logs. Update only the proof paths in test commands.
 All other rules from the brief still apply.
 
 ## What changed
