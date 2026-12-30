@@ -123,6 +123,8 @@ Keep the scratchpad of the agent running the review separate from proof director
 - Archive and remove only this round's proof files and allocated directories after all reviewers finish.
 - Don't switch, amend or rebase the branch while any reviewer may be reading.
 - If a reviewer waits on a permission prompt, tell me at once: it doesn't move until I answer.
+- If Git reads are blocked, supply the pinned diff and any needed files from those commits.
+  Continue the same reviewer read-only to finish the read. Never reuse a proof directory.
 - If unexpected changes appear, stop the reviewers and report the paths and diff. Preserve concurrent edits.
   Only undo changes you can attribute entirely to a reviewer, and only with permission. Leave uncertain edits alone.
 
@@ -131,6 +133,19 @@ Keep the scratchpad of the agent running the review separate from proof director
 When tests are allowed, give reviewers the targeted runner syntax and any limits. Let them choose
 relevant existing unit tests within those limits. Reserve scratch tests for cases the existing tests miss.
 A command allowlist still applies. Read-only reviewers run no tests.
+
+Give the working directory for the project's runner. Before prescribing a command, verify that
+the runner and the project's pinned package manager are already available offline. Corepack can
+download a missing version even for a version check. If unsure, report the check as blocked.
+
+For Jest, disable Watchman and keep the cache in the current proof directory. In pnpm projects,
+start in the package so Corepack sees its pin. Use `pnpm exec jest` to avoid a same-named script.
+Substitute absolute paths in each brief and on every resume. Quote each path as a literal shell
+argument. In POSIX shells, single-quote it and replace each embedded `'` with `'\''`.
+
+```sh
+cd '<package>' && pnpm exec jest --runInBand --no-watchman --cacheDirectory='<proof>/cache' --runTestsByPath '<test>'
+```
 
 The agent running the review starts with targeted checks and follows the repo's required checks.
 It can run the full suite locally when needed and authorized. Before relying on CI, verify what it covers.

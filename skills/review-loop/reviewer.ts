@@ -165,7 +165,15 @@ function codex(
   writeFileSync(answer, "")
   const config = {
     model_reasoning_effort: choice.effort,
-
+    // Set these only in sandboxed shells. The authenticated CLI and MCP probe
+    // must never use reviewer-controlled storage for their own temporary files.
+    ...(proof && {
+      "shell_environment_policy.set.TMPDIR": proof,
+      "shell_environment_policy.set.TMP": proof,
+      "shell_environment_policy.set.TEMP": proof,
+      // zsh uses a filename prefix of its own for heredocs.
+      "shell_environment_policy.set.TMPPREFIX": join(proof, "zsh")
+    }),
     approval_policy: "never",
     web_search: "disabled",
     "agents.enabled": false,
@@ -236,6 +244,7 @@ function claude(
       }
     }
   }
+  // Explicit Bash preapproval could also cover commands excluded from the sandbox.
   const allowed = ["Read", "Grep", "Glob"]
   const out = run(
     "claude",
@@ -452,7 +461,18 @@ function launch(state: State, dir: string, brief: string, assignment?: string) {
     role.body,
     "Review only. Use local files only. No delegation, connected services or network.",
     `Checkout or evidence directory: ${repo}. You start outside it.`,
-    proof ? `Only write to ${proof}` : "Read only. No writes or tests.",
+    ...(state.client === "claude"
+      ? [
+          "Use one Bash read per call. Quote paths and revisions literally, as in git -C '<checkout>' show '<commit>:<path>'. Variable assignments, git -c and pipelines can be denied. Use Grep for local searches. If Git is blocked, request the pinned diff."
+        ]
+      : []),
+    proof
+      ? [
+          `Only write to ${proof}. Use printf and a simple name like check.test.js for scratch files.`,
+          "Quote every path as a literal shell argument, including embedded quotes. If the brief permits Jest, run from the package with --runInBand --no-watchman --cacheDirectory='<proof>/cache' --runTestsByPath '<test>'. Use this round’s proof path.",
+          "For pnpm use pnpm exec jest only after verifying the package manager version and Jest binary are available offline. Otherwise report the blocker. Check that the intended test ran."
+        ].join(" ")
+      : "Read only. No writes or tests.",
     readFileSync(brief, "utf8")
   ].join("\n\n")
   const { choice } = state
