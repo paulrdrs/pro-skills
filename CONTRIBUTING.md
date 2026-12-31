@@ -109,6 +109,10 @@ Run the same [cases](evals) before and after a skill or model change. Each case 
 a Git fixture in `scaffold.sh`, and checks in `graders/`. Only run scaffolds and plugin code you trust.
 Live runs use your account or API credits. CI checks the fixtures offline. Try Copilot by hand.
 
+We retired the `probe` skill and kept its [decision cases](evals/probe) to check future models.
+Try `probe-updates` and `probe-daily` together. The question is identical. Only the kiosks in
+`probe-daily` need updates on days when nobody signs in. Score the answer against each case’s evidence.
+
 ### Claude Code evals
 
 ```sh

@@ -56,8 +56,9 @@ describe("the plugin manifests", () => {
 
 describe("skill discovery", () => {
   const skills = readdirSync(join(ROOT, "skills"), { withFileTypes: true })
-  const decisionSkills = ["principles", "goals", "probe"]
-  test("ships all three project decision skills", () => {
+  const decisionSkills = ["principles", "goals"]
+  test("ships principles and goals without probe", () => {
+    assert.ok(!existsSync(join(ROOT, "skills/probe/SKILL.md")))
     for (const name of decisionSkills) {
       assert.ok(
         skills.some((entry) => entry.isDirectory() && entry.name === name),
@@ -85,9 +86,9 @@ describe("skill discovery", () => {
       assert.equal(metadata.name, name)
       if (decisionSkills.includes(name)) {
         assert.equal(
-          metadata["disable-model-invocation"] ?? false,
-          name !== "probe",
-          "Only probe can start automatically among the project decision skills"
+          metadata["disable-model-invocation"],
+          true,
+          "Project decision skills need explicit invocation"
         )
       }
       if (name === "done") {
