@@ -64,7 +64,9 @@ couldn’t infer. Save a small example that can tell you whether the skill helpe
    `<name>.test.ts` next to `SKILL.md`. Register the helper in [scripts/run.sh](scripts/run.sh) and call it
    through that launcher. See [peer-review](skills/peer-review).
 5. Try a realistic request in a fresh session. For an automatic skill, also try a similar request that should
-   leave it idle. Add an example to the appropriate group in the [README](README.md#skills).
+   leave it idle. Add the context, a prompt, and a sample answer to [EXAMPLES.md](EXAMPLES.md). Link the new
+   section from the index at the top of that file and the matching group in the [README](README.md#skills).
+   Keep eval links in this guide.
 
 | Invocation | Claude Code and Copilot | Codex |
 | --- | --- | --- |

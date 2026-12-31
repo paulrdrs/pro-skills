@@ -12,78 +12,39 @@ a month later and ask why I made that change, I want to know what I wrote down a
 Whenever I try a new model, I look for [instructions I can delete](PHILOSOPHY.md).
 
 [claude.ai](#claudeai) · [Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) ·
-[GitHub Copilot CLI](#github-copilot-cli) · [All 15 skills](#skills)
+[GitHub Copilot CLI](#github-copilot-cli) · [All 15 skills](#skills) · [Examples](EXAMPLES.md)
 
-## Where was I? Better [`recall`](skills/recall)
+## Where was I? Better [`recall`](EXAMPLES.md#recall)
 
-You open your laptop after dinner. The last note you left yourself says “build the CSV export and
-document it.” You’re pretty sure you did half of that.
+You open your laptop after dinner. Your last note says “build the CSV export and document it.”
+You’re pretty sure you did half of that.
 
 Run `/pro:recall` in Claude Code or Copilot, or `$pro:recall` in Codex.
-It checks the conversation history it can reach against Git and the files on disk.
-In [this example](evals/recall), the answer fits in two lines.
+Ask “Where did we get to with the CSV export?”
 
-> You committed the CSV export in `export.js`. The README still only has a title.\
+> You committed `export.js`. The note is stale. The README still only has a title.\
 > Next, add one example command and the row it prints.
 
-## 45 seconds? I wonder [`why`](skills/why)
+## 45 seconds? I wonder [`why`](EXAMPLES.md#why)
 
 “Why does sync wait 45 seconds before retrying? Can we cut it to five?”
 
-`why` follows the setting through [Git history](evals/why), even after a rename.
+> We waited 30 seconds for the lock to expire and added 15 for clock skew.
+> Conditional writes replaced the lock. The delay stayed. Git history alone can’t
+> tell us whether five seconds is safe.
 
-> Sync used to wait 30 seconds for a lock to expire, plus 15 in case the clocks disagreed.
-> We removed the lock but kept the delay. Before cutting it to five seconds, check what
-> happens when two syncs retry at once.
+## One last [`review-loop`](EXAMPLES.md#review-loop) before I push
 
-## Are we hitting our [`goals`](skills/goals)?
+You add a batch limit to payment reminders. Both tests pass. You tell the agent, “Open a PR.”
 
-“How do we know riders get a driver in time?”
+Before the agent pushes, the reviewers check who gets an email.
 
-The dashboard looks great. The median time to assign a driver is 15 seconds.
-Run `/pro:goals` in Claude Code or Copilot, or `$pro:goals` in Codex.
-Ask how [last shift’s four riders](evals/goals) did.
-
-> In `PLAN.md`, track the share of rides confirmed within two minutes of the request.
-> Last shift, that was one in four. One confirmation came late. Two are missing from the log.
-
-## One last [`review-loop`](skills/review-loop) before I push
-
-You limit how many payment reminders go out at once. Both tests pass. You tell the agent, “Open a PR.”
-
-Before it pushes, `review-loop` checks [who gets an email](evals/dropped-behaviour).
-
-> You reused the overdue list from the finance report. It includes disputed invoices.
+> You reused the finance report’s overdue list. An invoice can be both overdue and disputed.
 > Now you’re asking customers to pay bills they’ve already challenged.
 
-The agent fixes the reminder list to skip disputed invoices, adds a regression test, and gets the fix reviewed before
-opening the PR.
+The agent fixes the filter, adds a regression test, and gets the fix reviewed before opening the PR.
 
-## My turn to [`peer-review`](skills/peer-review)
-
-Sam sends you a PR. Paste the link after the command.
-
-| Client | Example |
-| --- | --- |
-| Claude Code or Copilot | `/pro:peer-review https://github.com/example/shop/pull/42` |
-| Codex | `$pro:peer-review https://github.com/example/shop/pull/42` |
-
-> `cart.js:18` · could we handle an empty cart here? `items[0].price` throws when I remove the last item.
-
-You pick the comments. Nothing goes on the PR until you say so.
-
-## Calling it a night? [`done`](skills/done)
-
-Run `/pro:done` in Claude Code or Copilot, or `$pro:done` in Codex. It only cleans up what this
-session created. It uses `lsof` to check for open files before removing a clean, published
-worktree. If it can’t verify exclusive use, the worktree stays. It deletes local branches
-once `gh` confirms their GitHub PRs merged.
-It archives the conversation where supported. Ask for a preview to see what would go.
-
-Say we created two worktrees tonight. One’s pushed. The other has a half-written test.
-Only the first goes. Your current worktree and any the app manages stay put.
-After an amend or rebase, `done` also keeps a worktree or branch if its reflog still
-holds commits you’d otherwise lose.
+[Review someone else’s PR](EXAMPLES.md#peer-review) · [More prompts and sample answers](EXAMPLES.md)
 
 ## Install
 
@@ -165,30 +126,32 @@ You can change your mind later. Run setup again to change a setting or turn it o
 
 ## Skills
 
-Your agent can pick up these five skills from the task. You don’t need to name them.
+Click a skill for a prompt and sample answer. Your agent can pick up these five from the task.
 
 | Skill | Try it |
 | --- | --- |
-| [review-loop](skills/review-loop) | “Push these changes to my PR.” |
-| [why](skills/why) | “Why do we wait 45 seconds before retrying? Do we still need to?” |
-| [technical-writing](skills/technical-writing) | “Show me how to use the CSV export in one README example.” |
-| [agent-writing](skills/agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
-| [unslop](skills/unslop) | “Shorten these release notes. Keep the migration steps.” |
+| [review-loop](EXAMPLES.md#review-loop) | “Push these changes to my PR.” |
+| [why](EXAMPLES.md#why) | “Why do we wait 45 seconds before retrying? Do we still need to?” |
+| [technical-writing](EXAMPLES.md#technical-writing) | “Show me how to preview a deployment in one README example.” |
+| [agent-writing](EXAMPLES.md#agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
+| [unslop](EXAMPLES.md#unslop) | “Tighten this draft. Give me only the revised paragraph.” |
 
-Start these ten by name, for example `/pro:recall` or `$pro:recall`.
+Start the other ten by name. Put the request after the command, as in
+`/pro:done Preview this session’s cleanup.` (Claude Code or Copilot) or
+`$pro:done Preview this session’s cleanup.` (Codex).
 
-| Skill | What it does |
-| --- | --- |
-| [principles](skills/principles) | Decide which trade-offs to make again and where to draw the line. |
-| [goals](skills/goals) | Define what success looks like and how to check it. |
-| [peer-review](skills/peer-review) | Review someone else’s PR and draft comments for approval. |
-| [recall](skills/recall) | Pick up where you left off in this workspace. |
-| [done](skills/done) | Clean up this session’s worktrees and merged local branches, then sign off. |
-| [sharpen](skills/sharpen) | Get a prompt you can edit before the work starts. |
-| [reflect](skills/reflect) | Get perspectives you missed in the conversation. |
-| [distill](skills/distill) | Turn repeated corrections into a proposed skill edit and a regression case. |
-| [figure-it-out](skills/figure-it-out) | Get a plan for a tricky task, then approve it and see what worked. |
-| [setup](skills/setup) | Set up automatic updates and review preferences. |
+| Skill | What it does | Request after the command |
+| --- | --- | --- |
+| [principles](EXAMPLES.md#principles) | Identify trade-offs worth repeating. | What rule should we follow when a field worker goes offline? |
+| [goals](EXAMPLES.md#goals) | Define success and a way to check it. | How can we tell if riders get a driver in time? |
+| [peer-review](EXAMPLES.md#peer-review) | Draft comments for your approval. | `https://github.com/example/shop/pull/42` (replace with the PR link) |
+| [recall](EXAMPLES.md#recall) | Pick up where you left off. | What’s left to do on the CSV export? |
+| [done](EXAMPLES.md#done) | Clean up this session’s worktrees and merged local branches, then sign off. | Preview this session’s cleanup. |
+| [sharpen](EXAMPLES.md#sharpen) | Improve a prompt before anyone acts on it. | Find out if yesterday’s release slowed JPEG uploads. |
+| [reflect](EXAMPLES.md#reflect) | Find angles you missed. | What have we overlooked in this conversation? |
+| [distill](EXAMPLES.md#distill) | Turn repeated feedback into a proposed skill edit and a regression case. | Suggest a change to the handoff skill based on my corrections. |
+| [figure-it-out](EXAMPLES.md#figure-it-out) | Plan a task, wait for approval, then do it and record what worked. | Move `shortcuts.csv` to `shortcuts.json`. Keep every shortcut working. |
+| [setup](EXAMPLES.md#setup) | Set update and review preferences. | Show me who reviews my code. |
 
 <a id="review-settings"></a>
 
@@ -207,7 +170,7 @@ Open [setup](#setup) to change how reviews work.
 **Running untrusted code?** Use a disposable environment without credentials, connected services,
 or access to your checkout.
 
-[How reviews work](REVIEWS.md) · [Default models](models.json) · [Setup](skills/setup)
+[How reviews work](REVIEWS.md) · [Default models](models.json) · [Setup](#setup)
 
 ## Update
 
