@@ -12,7 +12,7 @@ a month later and ask why I made that change, I want to know what I wrote down a
 Whenever I try a new model, I look for [instructions I can delete](PHILOSOPHY.md).
 
 [claude.ai](#claudeai) · [Claude Code](#claude-code) · [ChatGPT/Codex](#chatgptcodex) ·
-[GitHub Copilot CLI](#github-copilot-cli) · [All 16 skills](#skills)
+[GitHub Copilot CLI](#github-copilot-cli) · [All 15 skills](#skills)
 
 ## Where was I? Better [`recall`](skills/recall)
 
@@ -36,16 +36,16 @@ In [this example](evals/recall), the answer fits in two lines.
 > We removed the lock but kept the delay. Before cutting it to five seconds, check what
 > happens when two syncs retry at once.
 
-## Five rounds or three? Let’s [`probe`](skills/probe)
+## Are we hitting our [`goals`](skills/goals)?
 
-“Would shorter reviews save us money?”
+“How do we know riders get a driver in time?”
 
-In [this example](evals/probe/rounds), three rounds cost 18 credits. The full reviews cost 27.
-But the shorter run pauses right before the final reviewer catches a duplicate charge.
+The dashboard looks great. The median time to assign a driver is 15 seconds.
+Run `/pro:goals` in Claude Code or Copilot, or `$pro:goals` in Codex.
+Ask how [last shift’s four riders](evals/goals) did.
 
-Use [`principles`](skills/principles) to spell out which trade-offs you’ll accept and
-[`goals`](skills/goals) to say how you’ll measure success. `probe` can use what you’ve already
-written. You don’t need to run all three.
+> In `PLAN.md`, track the share of rides confirmed within two minutes of the request.
+> Last shift, that was one in four. One confirmation came late. Two are missing from the log.
 
 ## One last [`review-loop`](skills/review-loop) before I push
 
@@ -165,12 +165,11 @@ You can change your mind later. Run setup again to change a setting or turn it o
 
 ## Skills
 
-Your agent can pick up these six skills from the task. You don’t need to name them.
+Your agent can pick up these five skills from the task. You don’t need to name them.
 
 | Skill | Try it |
 | --- | --- |
 | [review-loop](skills/review-loop) | “Push these changes to my PR.” |
-| [probe](skills/probe) | “Should we cut reviews from five rounds to three? What would we miss?” |
 | [why](skills/why) | “Why do we wait 45 seconds before retrying? Do we still need to?” |
 | [technical-writing](skills/technical-writing) | “Show me how to use the CSV export in one README example.” |
 | [agent-writing](skills/agent-writing) | “Make the test instructions in AGENTS.md easier to follow.” |
@@ -267,7 +266,7 @@ Thanks to [Lauren Tan](https://github.com/poteto) for [pstack](https://github.co
 ([MIT](https://github.com/cursor/plugins/blob/main/pstack/LICENSE)). `sharpen` and `figure-it-out` grew out
 of her skills of the same names. The check beyond the diff in `reviewer-logic` comes from her `blast-radius`.
 Her work also inspired `technical-writing`, `unslop`, `recall`, `reflect` and `why`.
-Her [post on project decisions](https://x.com/poteto/status/2137630422595231887) inspired `principles`, `goals` and `probe`.
+Her [post on project decisions](https://x.com/poteto/status/2137630422595231887) inspired `principles` and `goals`.
 
 Thanks to [Matt Pocock](https://github.com/mattpocock) for
 [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)

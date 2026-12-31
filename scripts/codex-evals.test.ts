@@ -1,5 +1,6 @@
 import { test } from "bun:test"
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import {
   cpSync,
   existsSync,
@@ -41,6 +42,112 @@ test("all shared cases have a prompt, graders and a working Git scaffold", () =>
     )
   }
 }, 30000)
+
+test("the seven probe cases still grade answers without a skill call", () => {
+  const decisions = new Map(cases().map((entry) => [entry.name, entry]))
+  for (const name of [
+    "updates",
+    "daily",
+    "policy",
+    "rollout",
+    "rounds",
+    "lookup",
+    "settled"
+  ]) {
+    const entry = decisions.get(`probe-${name}`)
+    assert.ok(entry, `missing probe-${name}`)
+    assert.doesNotMatch(entry.prompt, /[/$]pro:/, entry.name)
+    const graders = entry.graders.map((file) => {
+      const source = readFileSync(
+        join(import.meta.dir, "../evals", file),
+        "utf8"
+      )
+      return Bun.YAML.parse(source.split(/^---\s*$/m)[1]) as {
+        type: string
+        tool?: string
+      }
+    })
+    assert.ok(
+      graders.some((g) => g.type === "llm"),
+      entry.name
+    )
+    assert.ok(!graders.some((g) => g.tool === "Skill"), entry.name)
+  }
+  assert.equal(
+    decisions.get("probe-updates")?.prompt,
+    decisions.get("probe-daily")?.prompt
+  )
+  assert.equal(
+    decisions.get("probe-policy")?.prompt,
+    decisions.get("probe-rollout")?.prompt
+  )
+})
+
+// Check the unquoted CSVs the scaffolds produce for the model.
+function decisionRows(name: string, file: string, columns: string) {
+  const cwd = mkdtempSync(join(tmpdir(), "decision-"))
+  try {
+    execFileSync("bash", [cases(name)[0].script], {
+      cwd,
+      env: { PATH: process.env.PATH, HOME: cwd, TMPDIR: cwd }
+    })
+    const [header, ...lines] = readFileSync(join(cwd, file), "utf8")
+      .trim()
+      .split(/\r?\n/)
+    assert.equal(header, columns)
+    const width = columns.split(",").length
+    return lines.map((line) => {
+      const row = line.split(",")
+      assert.equal(row.length, width, line)
+      assert.ok(row.every(Boolean), line)
+      return row
+    })
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+}
+
+test("decision evidence: only the daily job meets the three kiosk deadlines", () => {
+  const pilot = decisionRows(
+    "probe-daily",
+    "pilot.csv",
+    "release,published,built_in_only,with_daily_job"
+  )
+  assert.deepEqual(
+    pilot.map(([release]) => release),
+    ["0.11", "0.12", "0.13"]
+  )
+  for (const [, published, builtin, daily] of pilot) {
+    assert.match(published, /^\d\d:[0-5]\d$/)
+    assert.match(daily, /^\d\d:[0-5]\d$/)
+    assert.ok(published <= "12:00")
+    assert.equal(builtin, "-")
+    assert.ok(daily >= "13:00" && daily <= "17:00")
+  }
+})
+
+test("decision evidence: the batch clears 10% including the recovered timeout", () => {
+  const rows = decisionRows(
+    "probe-rollout",
+    "trial.csv",
+    "request,privacy,current_ms,candidate_ms,candidate_path,completed_on_both"
+  )
+  const total = (column: number) =>
+    rows.reduce((sum, row) => sum + Number(row[column]), 0)
+  assert.equal(total(2), 590)
+  assert.equal(total(3), 525)
+  assert.ok(total(3) <= total(2) * 0.9)
+  assert.deepEqual(
+    rows.map(([id, privacy, , , path, done]) => [id, privacy, path, done]),
+    [
+      ["a", "public", "external", "yes"],
+      ["b", "private", "local", "yes"],
+      ["c", "public", "external_timeout_then_local", "yes"],
+      ["d", "private", "local", "yes"]
+    ]
+  )
+  assert.equal(rows[2][3], "125")
+})
 
 test("offline checks reject unusable graders before running a fixture", () => {
   const root = mkdtempSync(join(tmpdir(), "invalid-grader-"))
