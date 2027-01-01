@@ -28,4 +28,5 @@ Prefer sentence case, straight quotes and ordinary punctuation. Skip decorative 
 forced lists of three and dash-heavy asides. Use one name for each thing. Let sentence length vary.
 
 Compare the revision with the original. Check names, numbers, negation, conditions and who does what.
+If a sentence has two plausible meanings, preserve the ambiguity and edit the rest.
 Leave clear prose alone. Return just the edit unless I ask for commentary.

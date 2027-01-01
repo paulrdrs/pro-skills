@@ -9,7 +9,8 @@ Reviewers read the change from their areas and answer with findings or "No findi
 responses from every reviewer assigned to that revision. I challenge each finding and report the ones that hold up.
 
 The reviewers' independent read is what I'm asking for. Launch them however small or obvious the change looks: your
-own read adds to theirs and never replaces it. If you can't launch one, stop and tell me.
+own read adds to theirs and never replaces it. Follow the [launch instructions](references/reviewers.md#launching)
+to correct a rejected request. If you still can't launch a reviewer, stop and tell me.
 
 ## Scope
 

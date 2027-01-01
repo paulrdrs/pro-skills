@@ -31,6 +31,10 @@ Only `VERIFIED` lets dependent work proceed. Record failures as `NOT VERIFIED` a
 as `INCONCLUSIVE`. Undo only your own unsuccessful edits, and only when safe.
 Leave this log uncommitted unless I ask.
 
+Within the approved plan, diagnose a failed step, fix the cause and rerun the check. Record
+the new result alongside the first. If a choice needs me, keep independent steps moving.
+Ask before changing the goal, weakening a check or expanding the plan.
+
 If you delegate, use [agent-writing](../agent-writing/SKILL.md) for the briefs. Give parallel
 workers separate worktrees and independent tasks. Have someone else check each worker’s result
 against the actual output. If a change satisfies the test but misses the goal, strengthen the test.

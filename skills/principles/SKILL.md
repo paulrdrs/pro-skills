@@ -17,8 +17,9 @@ a concrete choice it would change. Cite the decision behind it. Keep the scope a
 evidence supports. “Prefer speed” tells me nothing. “Show a stale count while refreshing, but
 recheck stock at checkout” settles two decisions.
 
-If the evidence points both ways, bring me the unresolved choice. On a new project, ask about
-one real trade-off rather than inventing a list of values. Skip advice that would fit any project.
+If decisions seem to conflict, check their dates and scope. A later decision may replace an
+earlier one or cover a different case. Draft what the record settles and bring me any unresolved
+choice. On a new project, ask about one real trade-off. Skip advice that would fit any project.
 
 Show me the smallest useful edit to the existing guidance. If there’s nowhere it fits, propose
 `PRINCIPLES.md`. Leave files alone until I approve the wording and destination. Keep the evidence

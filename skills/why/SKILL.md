@@ -17,7 +17,8 @@ when a lock existed doesn't establish that today's implementation still needs it
 prove a shorter delay is safe either.
 
 If the record leaves a material gap or conflicts with the code, use the most promising available source.
-For example, follow the incident link for a defensive check or search a design doc for the old symbol.
+If the incident link is private, look for the old symbol in local tests and design notes.
+An inaccessible source can leave intent unknown even when you can verify today's behaviour.
 Stop when the evidence answers the question or another search is unlikely to change the decision.
 Respect any limits I put on sources.
 

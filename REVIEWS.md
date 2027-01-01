@@ -75,7 +75,8 @@ tools. It relies on CLI permissions and still allows local reads. We’ve tested
   Each gets a fresh directory for scratch tests, caches and logs (the proof directory) in every
   round that allows tests. Reviewers report blocked checks and tests that didn't run.
 - Copilot reviewers can search and read files only.
-- If a reviewer fails to launch, the review stops. You can explicitly request native agents,
+- The agent can correct a malformed request once if the launcher rejected it before starting
+  the reviewer. Other launch failures stop the review. You can explicitly request native agents,
   which may inherit connected tools. Copilot’s `/subagents` and Codex’s agent links apply only to native reviews.
 
 **Treat unfamiliar code as untrusted.** Even a test can write files or use the network.

@@ -1,7 +1,7 @@
 # Automatic updates
 
 Work from the trusted installation. Never run or schedule a checkout's code. Use my
-CLI profile, outside any project. If the source, paths or ownership are unclear, stop and explain.
+CLI profile, outside any project. If the source, paths or ownership are unclear, skip that client and explain.
 Status is read-only. Report what you verified and any client or organization policy that could block it.
 
 ## Claude Code and GitHub Copilot CLI

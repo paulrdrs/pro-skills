@@ -13,8 +13,8 @@ Keep only the sections that change how the agent handles this task.
 
 ## What matters
 
-State the preference or constraint a capable model might miss. Give a short example if it settles
-a judgment call. Specify the order of operations only where a different order could cause a mistake.
+State the preference or constraint a capable model might miss. Pair a setback the agent can resolve
+and verify on its own with a decision only you can make. Keep independent work moving.
 
 ## How to tell it's done
 

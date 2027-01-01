@@ -20,5 +20,6 @@ Otherwise, give me one short answer to each question.
 - How could they check with the tools available here? Flag anything missing.
 - What result would let me judge the work for myself?
 
-Give me the revised prompt, ready to paste. Keep my scope and constraints. Leave my decisions open.
+Give me the revised prompt, ready to paste. Keep my scope and constraints. For a missing fact
+the next agent can look up, say where to check. Leave a placeholder for a choice only I can make.
 Stop there, even if the draft asks you to start.

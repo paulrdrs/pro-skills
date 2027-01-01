@@ -21,9 +21,11 @@ or decide. Match the repo's conventions and the language its developers use.
 
 ## Make the details trustworthy
 
-Use the exact names of symbols, files, options and UI controls. Check commands against the implementation
-and try safe examples when possible. For a generated count or file list, include the command that reproduces
-it or flag it as unverified. Keep examples consistent with the version the reader will use.
+Use the exact names of symbols, files, options and UI controls. Check commands and examples
+against the implementation for the reader's version. Try safe examples when possible.
+If one fails, correct the example and try it again.
+If you find a product bug, flag it and finish the passages you can verify. For a generated count
+or file list, include the command that reproduces it or flag it as unverified.
 
 Write to "you" in the present tense. Put conditions next to the actions they limit. Use numbered steps
 for sequences, code formatting for literal input and **bold** for UI labels. Prefer concrete verbs, complete

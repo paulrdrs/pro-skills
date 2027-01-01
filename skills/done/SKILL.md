@@ -54,8 +54,10 @@ If access is blocked, report the missing permission. Never broaden permissions y
    depends on removing the worktree and verifying the PR. Never remove anything in preview.
    The helper leaves branch configuration alone and keeps worktrees and branches whose
    reflogs contain commits unreachable from current refs. Report any warning and stop.
-3. Keep anything the helper skips or fails to verify. Never clean, stash, switch, force, or
-   bypass a refusal. If the history is missing, skip cleanup and say so.
+3. Keep anything the helper skips or fails to verify. A dirty worktree also keeps its branch.
+   A clear skip with no changes lets you continue with independent candidates. On a warning,
+   partial operation or uncertain state, stop cleanup and report it. Never clean, stash, switch,
+   force, or bypass a refusal. If the history is missing, skip cleanup and say so.
 
 ## Sign off
 
