@@ -62,6 +62,10 @@ All three clients read this global Git setting across projects.
 
 If ownership is uncertain, fixes stay separate. This preference alone never authorizes a push.
 
+When folding fixes, the agent can resolve a conflict if the original commits make the answer clear.
+It checks that each change still belongs to the right commit and that the final tree matches the
+reviewed tree exactly. If it has to guess or finds unrelated edits, it stops and asks before pushing.
+
 ## What can reviewers access?
 
 The [launcher](skills/review-loop/reviewer.ts) starts outside the checkout and restricts connected

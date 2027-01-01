@@ -38,13 +38,16 @@ The shared review core is in `references/`: `reviewers.md` (picking and running 
 ## Review prep
 
 1. If authorized, commit the change on its own branch following the repo’s commit rules.
+   If authorized to [rebase onto a new base](references/git.md#rebase-onto-a-new-base),
+   resolve clear conflicts as you go. Test and review the new range even if the files look unchanged.
 2. Run the targeted checks for what the change touches: the test files for the changed modules, and lint and format
    on the changed files (`references/reviewers.md`, "Runs are targeted"). Report failures. Fix and rerun only within the agreed scope. Check what CI covers.
 3. Resolve the target before reusing a review. For an existing PR, check its current base repository
    and branch. For a new PR, use the requested target or the repository default. For standalone review,
    use the requested comparison or the default branch. Fetch the target and use
    `git merge-base HEAD <fetched target>` and `git rev-parse HEAD` as every reviewer's base and tip.
-   If the target is unclear or unavailable, stop and say why.
+   If a local ref is missing, check the verified remote and fetch the named branch directly.
+   If the target is still unclear or unavailable, stop and say why.
    Reuse clean results only for the same target, merge base and tip. Check that they cover every reviewer
    and pass required now. Run any missing reads, including a newly requested final pass. Review the full
    range again after a retarget or new work outside this loop. Don't restart the loop for its own push.
@@ -131,8 +134,9 @@ same final reviewer and affected area reviewers together until all are clean. Ne
 1. Check for changes since the last read. Return any unreviewed changes to affected reviewers within the
    round limit. Recheck the target and range before publication. If the target or merge base changed,
    review the newly resolved range before proceeding.
-2. [Fold fixups](references/git.md#fold-fixups) only after a clean review. Verify the resulting tree matches
-   the reviewed one. This history-only change doesn't need another round.
+2. [Fold fixups](references/git.md#fold-fixups) only after a clean review. Resolve straightforward
+   replay conflicts yourself. Preserve each commit's intent and verify the exact reviewed tree
+   before publishing. A verified history-only change needs no further round.
 3. [Publish](references/git.md#publish) only as requested. In fix mode, stop if any confirmed finding remains.
    If the review depends on uncommitted fixes, list what the push would omit and stop. Before opening or
    marking a PR ready, verify its remote source branch points to the reviewed tip or its verified folded
