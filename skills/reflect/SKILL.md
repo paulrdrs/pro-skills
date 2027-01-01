@@ -16,7 +16,10 @@ The **subject** is whatever I name after "reflect", such as a decision, a docume
 - **If I name something outside it**, such as a file or a doc, the material is that subject plus the parts of the conversation that bear on it.
 - **If the subject is the conversation itself**, use what is in context. When the session is long or was compacted, read this conversation's transcript file if the environment exposes one. Read no other conversation's transcript.
 
-Before you write the brief, run `/agent-writing` (in Codex, `$pro:agent-writing`). Then write a **brief** for the reviewers: the subject in one line, then the material as file paths or a digest. List only paths inside the working directory, and quote anything that lives outside it. A digest quotes the moments that matter word for word and says who said each one. If there's too little material to support a perspective, tell me and stop.
+Before you write the brief, run `/agent-writing` (in Codex, `$pro:agent-writing`). Then write a **brief** for the reviewers: the subject in one line, then the material as file paths or a digest. List only paths inside the working directory, and quote anything that lives outside it. A digest quotes the moments that matter word for word and says who said each one.
+
+If a source is missing, use the rest of the material on the same subject and flag the gap.
+Only stop here if it supports no perspective at all.
 
 The step is done when a reviewer could work from the brief alone.
 
@@ -26,7 +29,8 @@ The lenses are **judgment**, **divergent**, and **tooling**, each a section of [
 
 When the environment can spawn subagents, run the three reviewers in parallel, all in one message, so none sees another's output. Otherwise run each lens yourself in turn: finish one lens's list before reading the next lens, and leave earlier lists as they are.
 
-The step is done when all three lists are back.
+If a reviewer can't finish, apply its lens yourself before reading the other lists. Say which
+lenses you ran. The step is done when every lens has a list, which may be empty.
 
 ## 3. Synthesize
 

@@ -22,8 +22,8 @@ Check consequential claims against the working tree, Git history and relevant PR
 reverts and later corrections. A chat records intent. A commit shows what landed locally. Neither proves
 deployment. If two records disagree, cite both and explain which one settles the question.
 
-Stop once you can account for the requested threads and recommend the next action. Investigate the reason
-behind a decision only when it affects that action.
+If one thread runs cold, mark the gap and finish the others. Stop once further research is
+unlikely to change the status or next move. Investigate a decision only when it affects that move.
 
 ## Give me one screen
 

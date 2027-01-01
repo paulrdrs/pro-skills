@@ -70,7 +70,11 @@ Use the canonical brief path (`pwd -P` in that folder) so no symlinks need to be
 In Codex request execution outside the sandbox for authentication without requesting a persistent rule.
 For a separate evidence directory or unsupported paths, use normal client permissions.
 Each CLI needs network access for sign-in and model calls. Request permission if needed.
-On a launch error or unavailable model, stop and show me the error. Never silently switch models or launch methods.
+If the launcher rejected your own malformed input before starting a reviewer, correct it and
+retry once. For example, replace a mistyped proof path with a fresh allocation and update the
+brief. Keep the same reviewer ID on resume. For any other failure, including an unavailable
+model, denied access or uncertainty about whether a reviewer started, stop and show me the
+error. Never switch models or launch methods on your own.
 
 Give each new reviewer only the neutral brief, its area and any permitted proof path. Keep the parent conversation
 and other reviewers' conclusions out of its context, including for the final pass. If isolation is unavailable,

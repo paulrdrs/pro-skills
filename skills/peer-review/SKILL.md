@@ -39,7 +39,7 @@ approval for those commands on this revision. Otherwise report which claims need
   Follow pagination and check for truncated patches. Record the verified host, account, repository, PR number
   and both SHAs. Keep that target through approval, posting and verification.
 - With a matching trusted `origin`, use the PR number and both full commit IDs from GitHub as
-  `n`, `base_sha` and `head_sha`. Run from the trusted checkout. Stop on any failure.
+  `n`, `base_sha` and `head_sha`. Run from the trusted checkout. Discard partial output on failure.
 
   ```bash
   git fetch --no-tags --no-recurse-submodules origin "refs/pull/$n/head" "$base_sha" &&
@@ -51,8 +51,10 @@ approval for those commands on this revision. Otherwise report which claims need
 
   If the head changed, restart with fresh metadata. Review `<merge base>..<head sha>`. Read files with
   `git ls-tree` and `git show <sha>:<path>` at the pinned revisions. Leave the local branch and files alone.
-- Without a matching checkout or if fetching fails, read the pinned diff and files through the integration.
-  Give reviewers the available evidence in the scratchpad. Report any gaps.
+- Without a matching checkout or if the local comparison fails, get the same pinned range through
+  the integration. Verify both SHAs before using the result. If either changed, start over with
+  fresh metadata. Give reviewers the verified evidence in the scratchpad. Report any gaps.
+  Stop if you can't establish the revisions.
 - Note who the author is: a person, or an agent or a bot (a `[bot]` login, an app, or an agent I say opened it). It
   decides how the comments read (step 6).
 

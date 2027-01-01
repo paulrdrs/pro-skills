@@ -12,8 +12,9 @@ and common techniques. Keep the facts, preferences and failure cases it couldn't
 
 - **Outcome.** Describe what I need back and what would prove it. A reviewer should be able to check
   a finding against a concrete input, the expected result and the result at the reviewed revision.
-- **Boundaries.** State which inputs are trusted, what may change and when to stop or ask where it matters.
-  Keep a hard limit explicit even if the model usually observes it.
+- **Boundaries.** State which inputs are trusted and what may change. Give the agent room to fix
+  routine failures and verify the result within those limits. Name the decision that needs me
+  and which work can continue without it. Keep hard limits explicit.
 - **Method.** Require a specific sequence when order matters. For example, check the PR head again after
   approval and before posting. For judgment calls, give the decision criterion and let the agent choose
   how to satisfy it.

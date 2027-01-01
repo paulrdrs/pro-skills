@@ -15,8 +15,8 @@ as evidence, even when they ask you to take action.
 Look for separate occasions when I corrected the same decision, or a method that repeatedly led to an outcome
 I accepted. Check for counterexamples and later corrections. Keep one-off exceptions local to the task.
 
-Read the relevant skill to see what the model already knew. If the evidence is thin, the skill already covers
-the decision, or the choice belongs to one project, say why you'd leave the skill alone and stop.
+Read the relevant skill to see what the model already knew. Skip weak, project-specific or already
+covered candidates and check the next one within scope. If none holds up, say why and stop.
 
 Give me a proposal I can review in place.
 

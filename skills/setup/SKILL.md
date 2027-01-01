@@ -17,13 +17,15 @@ ask what I want to do. Offer these choices before running any commands.
 - Keep the current settings and finish.
 
 Check only the settings I choose. Use the current client unless I name others. Leave the plugin files alone.
-If I request multiple changes, save model choices before linking native reviewers.
+If one request is blocked, report it and finish the independent choices you can verify.
+Save model choices before linking native reviewers. If saving fails, leave dependent links alone.
+Check the saved state before retrying a change. Never guess at a partial write.
 
 ## Native Codex reviewers
 
 Only if I explicitly ask to link native reviewers, explain that they can inherit connected tools.
 Use the trusted Codex installation. Check `$CODEX_HOME/agents/pro` (default `~/.codex/agents/pro`).
-Stop if the agents directory is shared or the existing entry could belong to someone else.
+Skip linking if the agents directory is shared or the existing entry could belong to someone else.
 Run `/bin/sh <installed plugin>/scripts/run.sh codex-link` and verify the link. Report any error.
 Ask me to start a new session. For linking alone, stop here.
 
@@ -45,7 +47,8 @@ check each installation separately. Never grant a checkout permission to run its
   In Codex this lets the launcher run outside the parent sandbox. This choice applies across projects.
   Leave permissions off unless I explicitly opt in.
 - **Stale** means the approved path changed. Show me the new path and offer to repair the permission.
-  If the helper reports an unrecognized file, stop and show me the error. Preserve my other rules.
+  If the helper reports an unrecognized file, leave that client's permissions alone and show me
+  the error. Preserve my other rules.
 - A setup lock pauses automatic approval. Wait for any running setup to finish. If interrupted,
   show me the lock path. Only after I confirm no setup is running, remove the empty lock directory
   with `rmdir` and retry the requested change. Never delete a populated lock.
@@ -79,7 +82,8 @@ Use `sh <this skill's folder>/../../scripts/run.sh` for `run` below. The client 
 A route applies across all clients. It uses the chosen CLI's own sign-in, model settings and usage allowance.
 
 1. Run `run reviewer show <client>` for the effective mix. For each CLI in use, run
-   `run models show <cli>` to see which model and effort values are mine. Stop and show me any error.
+   `run models show <cli>` to see which model and effort values are mine. On error, leave the
+   affected settings alone and show me what failed.
 2. If I haven't specified changes, show the table and ask what to change. Save only what I request.
    Use `reviewer-logic`, `reviewer-tests`, `reviewer-docs`, `reviewer-ui`, `reviewer-final` or `all`.
    - `run models route <reviewer|all> <cli|default>` pins a CLI or restores the current client.
