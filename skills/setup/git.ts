@@ -1,9 +1,103 @@
 // After git fetch --tags origin, run with scripts/run.sh git and the review base.
 // Only the user's global config can opt into rewriting a published branch.
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8" }).trim()
+
+// Unlike status, ls-files --others without exclusions includes ignored files.
+// Compare paths as Git names them, including file/directory collisions.
+function checkReplay(tip: string, onto: string) {
+  for (const sha of [tip, onto]) {
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha)) {
+      throw new Error("Expected full commit IDs")
+    }
+  }
+  if (git("rev-parse", "--show-prefix")) {
+    throw new Error("Run the replay check from the checkout root")
+  }
+  const paths = (...args: string[]) => {
+    const result = spawnSync("git", args, { maxBuffer: 64 * 1024 * 1024 })
+    // ls-files can skip an unreadable directory, warn and still exit zero.
+    // Don't depend on the wording or language of Git's diagnostics.
+    if (result.error || result.status !== 0 || result.stderr.length) {
+      const reason = result.error?.message || result.stderr.toString().trim()
+      throw new Error(
+        `Cannot verify replay paths with git ${args[0]}: ${reason || "command failed"}`
+      )
+    }
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
+      .decode(result.stdout)
+      .split("\0")
+      .filter(Boolean)
+  }
+  const local = paths("ls-files", "--others", "-z")
+  if (!local.length) {
+    return
+  }
+  // Compare decomposed names in both case directions. On macOS, ß and ẞ
+  // can name the same file, but uppercasing alone yields SS and ẞ.
+  const key = (name: string) =>
+    name.replace(/\/$/, "").normalize("NFD").toLowerCase().toUpperCase()
+  const files = new Set<string>()
+  const dirs = new Set<string>()
+  function* parents(name: string) {
+    for (let i = name.indexOf("/"); i >= 0; i = name.indexOf("/", i + 1)) {
+      yield name.slice(0, i)
+    }
+  }
+  for (const path of local) {
+    const name = key(path)
+    files.add(name)
+    // Git may move a conflicting path to <path>~<side>, with optional
+    // suffixes for uniqueness. A bare trailing ~ has no side name.
+    for (let i = name.indexOf("~"); i >= 0; i = name.indexOf("~", i + 1)) {
+      if (i + 1 < name.length && name[i + 1] !== "/") {
+        dirs.add(name.slice(0, i))
+      }
+    }
+    for (const dir of parents(name)) {
+      dirs.add(dir)
+    }
+  }
+  // The target checkout and any intermediate step can clobber ignored work
+  // even when a later commit removes the path before tree verification.
+  const touched = [
+    ...paths(
+      "diff",
+      "--no-relative",
+      "--no-renames",
+      "--name-only",
+      "-z",
+      tip,
+      onto,
+      "--"
+    ),
+    ...paths(
+      "log",
+      "--no-show-signature",
+      "--format=",
+      "--no-relative",
+      "--no-renames",
+      "--name-only",
+      "-z",
+      `${onto}..${tip}`,
+      "--"
+    )
+  ]
+  for (const path of touched) {
+    const name = key(path)
+    if (
+      files.has(name) ||
+      dirs.has(name) ||
+      Array.from(parents(name)).some((dir) => files.has(dir))
+    ) {
+      throw new Error(
+        `Replay may overwrite local work at ${JSON.stringify(path)}`
+      )
+    }
+  }
+}
 
 function mergeBase(tip: string) {
   try {
@@ -154,7 +248,11 @@ function plan(base: string): string {
 }
 
 try {
-  console.log(plan(process.argv[2]))
+  if (process.argv[2] === "check-replay") {
+    checkReplay(process.argv[3], process.argv[4])
+  } else {
+    console.log(plan(process.argv[2]))
+  }
 } catch (error) {
   console.error((error as Error).message)
   process.exitCode = 1
